@@ -1,0 +1,17 @@
+Date,Time,Item,Branch,Change,Stocks_After
+2026-11-30,19:14:49,Cheesecake,San Antonio,2,2
+2026-11-30,19:15:04,Fresh Milk,Don Galo,-5,7
+2026-11-30,19:15:15,Fresh Milk,Don Galo,-7,0
+2026-11-30,19:16:34,Delivery Bags,San Antonio,10,10
+2026-11-30,19:16:38,Oreo Crushed,San Antonio,10,10
+2026-11-30,19:16:41,Pearl,San Antonio,10,10
+2026-11-30,21:51:41,Cheesecake,San Antonio,-2,0
+2026-11-30,21:52:03,Cheesecake,San Antonio,1,1
+2026-11-30,21:52:30,Delivery Bags,San Antonio,-1,9
+2026-11-30,21:55:15,Cheesecake,San Antonio,2,3
+2026-11-30,21:55:21,Cheesecake,San Antonio,11,14
+2026-11-30,21:55:26,Delivery Bags,San Antonio,11,20
+2026-11-30,21:55:33,Oreo Crushed,San Antonio,1,11
+2026-11-30,21:55:40,Pearl,San Antonio,20,30
+2026-11-30,21:55:46,Oreo Crushed,San Antonio,11,22
+2026-11-30,21:55:54,Oreo Crushed,San Antonio,-22,0

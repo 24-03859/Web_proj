@@ -1,0 +1,58 @@
+Date,Item,Branch,Stocks,Status
+2026-11-30,Pearl,San Antonio,30,In stock
+2026-11-29,Pearl,Don Galo,77,In stock
+2026-11-29,Pearl,Pulang Lupa,45,In stock
+2026-11-29,Nata,San Antonio,95,In stock
+2026-11-29,Nata,Don Galo,58,In stock
+2026-11-29,Nata,Pulang Lupa,30,In stock
+2026-11-29,Graham,San Antonio,95,In stock
+2026-11-29,Graham,Don Galo,50,In stock
+2026-11-29,Graham,Pulang Lupa,36,In stock
+2026-11-30,Oreo Crushed,San Antonio,0,Out
+2026-11-29,Oreo Crushed,Don Galo,83,In stock
+2026-11-29,Oreo Crushed,Pulang Lupa,69,In stock
+2026-11-29,Chocolate Chips,San Antonio,87,In stock
+2026-11-29,Chocolate Chips,Don Galo,61,In stock
+2026-11-29,Chocolate Chips,Pulang Lupa,85,In stock
+2026-11-30,Cheesecake,San Antonio,14,Low
+2026-11-29,Cheesecake,Don Galo,45,In stock
+2026-11-29,Cheesecake,Pulang Lupa,49,In stock
+2026-11-29,Frosted Cream Cheese,San Antonio,21,In stock
+2026-11-29,Frosted Cream Cheese,Don Galo,41,In stock
+2026-11-29,Frosted Cream Cheese,Pulang Lupa,28,In stock
+2026-11-29,Mango Puree,San Antonio,149,In stock
+2026-11-29,Mango Puree,Don Galo,147,In stock
+2026-11-29,Mango Puree,Pulang Lupa,6,Low
+2026-11-29,Fresh Milk,San Antonio,16,Low
+2026-11-30,Fresh Milk,Don Galo,0,Out
+2026-11-29,Fresh Milk,Pulang Lupa,48,In stock
+2026-11-29,Mango Juice Base,San Antonio,41,In stock
+2026-11-29,Mango Juice Base,Don Galo,49,In stock
+2026-11-29,Mango Juice Base,Pulang Lupa,96,In stock
+2026-11-29,Strawberry Syrup,San Antonio,58,In stock
+2026-11-29,Strawberry Syrup,Don Galo,45,In stock
+2026-11-29,Strawberry Syrup,Pulang Lupa,65,In stock
+2026-11-29,Chocolate Syrup,San Antonio,26,In stock
+2026-11-29,Chocolate Syrup,Don Galo,42,In stock
+2026-11-29,Chocolate Syrup,Pulang Lupa,16,Low
+2026-11-29,Banana,San Antonio,68,In stock
+2026-11-29,Banana,Don Galo,48,In stock
+2026-11-29,Banana,Pulang Lupa,67,In stock
+2026-11-29,Whipped Cream,San Antonio,43,In stock
+2026-11-29,Whipped Cream,Don Galo,47,In stock
+2026-11-29,Whipped Cream,Pulang Lupa,41,In stock
+2026-11-29,Tall Cups,San Antonio,121,In stock
+2026-11-29,Tall Cups,Don Galo,42,In stock
+2026-11-29,Tall Cups,Pulang Lupa,81,In stock
+2026-11-29,Grande Cups,San Antonio,34,In stock
+2026-11-29,Grande Cups,Don Galo,0,Out
+2026-11-29,Grande Cups,Pulang Lupa,0,Out
+2026-11-29,Dome Lids,San Antonio,94,In stock
+2026-11-29,Dome Lids,Don Galo,48,In stock
+2026-11-29,Dome Lids,Pulang Lupa,29,In stock
+2026-11-29,Straws,San Antonio,141,In stock
+2026-11-29,Straws,Don Galo,132,In stock
+2026-11-29,Straws,Pulang Lupa,98,In stock
+2026-11-30,Delivery Bags,San Antonio,20,Low
+2026-11-29,Delivery Bags,Don Galo,32,In stock
+2026-11-29,Delivery Bags,Pulang Lupa,29,In stock

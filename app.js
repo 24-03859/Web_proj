@@ -380,15 +380,36 @@ function renderInventory() {
     qty.min = "1";
     qty.value = "0";
     qty.setAttribute("aria-label", "Quantity");
-    const amount = () => Math.max(1, parseInt(qty.value, 10) || 1);
+        const readQty = () => parseInt(qty.value, 10);
+
     const addBtn = document.createElement("button");
     addBtn.type = "button";
     addBtn.textContent = "Add";
-    addBtn.addEventListener("click", () => changeStock(r, amount()));
+    addBtn.addEventListener("click", () => {
+      const n = readQty();
+      if (!Number.isInteger(n) || n <= 0) {
+        alert("Can't add 0 quantity for " + r.Item + ". Enter 1 or more.");
+        return;
+      }
+      changeStock(r, n);
+    });
+
     const removeBtn = document.createElement("button");
     removeBtn.type = "button";
     removeBtn.textContent = "Remove";
-    removeBtn.addEventListener("click", () => changeStock(r, -amount()));
+    removeBtn.addEventListener("click", () => {
+      const n = readQty();
+      if (!Number.isInteger(n) || n <= 0) {
+        alert("Can't remove 0 quantity for " + r.Item + ". Enter 1 or more.");
+        return;
+      }
+      if (n > r.Stock_on_Hand) {
+        alert("Remove value is greater than current stock amount. " +
+              r.Item + " only has " + r.Stock_on_Hand + " left.");
+        return;
+      }
+      changeStock(r, -n);
+    });
     actions.append(qty, " ", addBtn, " ", removeBtn);
     tr.appendChild(actions);
 

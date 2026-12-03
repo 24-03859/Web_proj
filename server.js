@@ -72,9 +72,11 @@ function handleChange(req, res) {
       const row = rows.find((r) => r.Item === item && r.Branch === branch);
       if (!row) return sendJson(res, 404, { error: "Item not found in Stock.csv" });
 
-      const before = row.Stocks;
-      row.Stocks = Math.max(0, before + change);        // stock can't go below 0
-      const stamp = now();
+            const before = row.Stocks;
+      if (before + change < 0) {
+        return sendJson(res, 400, { error: "Remove value is greater than current stock amount" });
+      }
+      row.Stocks = before + change;
       row.Date = stamp.date;
       writeStock(rows);
       if (row.Stocks !== before) {                      // don't log "remove 5" on an item that is already 0

@@ -15,3 +15,8 @@ Date,Time,Item,Branch,Change,Stocks_After
 2026-11-30,21:55:40,Pearl,San Antonio,20,30
 2026-11-30,21:55:46,Oreo Crushed,San Antonio,11,22
 2026-11-30,21:55:54,Oreo Crushed,San Antonio,-22,0
+2026-12-03,19:58:04,Oreo Crushed,San Antonio,1,1
+2026-12-03,19:58:06,Oreo Crushed,San Antonio,1,2
+2026-12-03,20:01:06,Cheesecake,San Antonio,-14,0
+2026-12-03,20:22:04,Oreo Crushed,San Antonio,-2,0
+2026-12-03,20:22:17,Oreo Crushed,San Antonio,1513,1513

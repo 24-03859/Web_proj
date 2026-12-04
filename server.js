@@ -73,7 +73,7 @@ function handleChange(req, res) {
       const row = rows.find((r) => r.Item === item && r.Branch === branch);
       if (!row) return sendJson(res, 404, { error: "Item not found in Stock.csv" });
 
-            const before = row.Stocks;
+      const before = row.Stocks;
       if (before + change < 0) {
         return sendJson(res, 400, { error: "Remove value is greater than current stock amount" });
       }

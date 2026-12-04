@@ -1,41 +1,39 @@
 <!DOCTYPE html>
-<html lang = "en">
-    <head>
-        <meta charset = "UTF-8">
-        <meta name = "viewport" content = "width=device-width, initial-scale=1">
-        <title>inveTrack: Web-based Inventory Tracking and Sales Analytics for Mango Royal</title>
-        <link rel="stylesheet" href="style.css">
-        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-        <script src="app.js" defer></script>
-    </head>
-    <body>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>invenTrack: Web-based Inventory Tracking and Sales Analytics for Mango Royal</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="app.js" defer></script>
+</head>
+<body>
 
-        <!-- NAVBAR -->
-         <header class="topbar">
-            <div class="topbar-inner">
-                <img src="assets.img/inventrack-icon.png" alt="invenTrack Logo" class="logo">
-                <div class="brand" id="brandName">invenTrack</div>
+    <!-- 1. NAVBAR -->
+    <header class="topbar">
+        <div class="topbar-inner">
+            <img src="assets.img/inventrack-icon.png" alt="invenTrack Logo" class="logo">
+            <div class="brand">invenTrack</div>
 
-                <nav id="navbar" aria-label="Main">
-                    <a href="#dashboard" data-view="dashboard">Dashboard</a>
-                    <a href="#inventory" data-view="inventory">Inventory</a>
-                    <a href="#settings" data-view="settings">Settings</a>
-                    <a href="#about" data-view="about">About</a>
-                    <span class="nav-indicator"></span>
-                </nav>
+            <nav id="navbar" aria-label="Main">
+                <a href="#dashboard" data-view="dashboard">Dashboard</a>
+                <a href="#inventory" data-view="inventory">Inventory</a>
+                <a href="#settings" data-view="settings">Settings</a>
+                <a href="#about" data-view="about">About</a>
+                <span class="nav-indicator"></span>
+            </nav>
 
-                <label class="themeSwitch" title="Dark mode">   <!-- ang lalagyan ng switch. label = pwedeng i-click ang buong switch. CSS .themeSwitch -->
-                        <input type="checkbox" id="darkModeQuick" aria-label="Dark mode">   <!-- ang totoong checkbox (nakatago). id = hinahanap ni JS. aria-label = pangalan para sa screen readers -->
-                        <span class="themeTrack">                     <!-- ang pahabang pill na nakikita. CSS .themeTrack -->
-                        <span>☀</span>                              <!-- sun icon, nasa kaliwa ng pill -->
-                        <span>☾</span>                              <!-- moon icon, nasa kanan ng pill -->
-                        </span>
-                    </label>
-            </div>
-         </header>
+            <label class="themeSwitch" title="Dark mode">
+                <input type="checkbox" id="darkModeQuick" aria-label="Dark mode">
+                <span class="themeTrack"><span>☀</span><span>☾</span></span>
+            </label>
+        </div>
+    </header>
 
-         <main>
-            <section id="view-dashboard" class="view">
+    <main>
+        <!-- 2. DASHBOARD -->
+        <section id="view-dashboard" class="view">
             <div class="pageHeader">
                 <h1>Dashboard</h1>
                 <div class="filters">
@@ -48,64 +46,59 @@
                             <option value="pulangLupa">Pulang Lupa</option>
                         </select>
                     </div>
-                
-
                     <div class="field">
-                        <label for="timeFilter">Timeline</label>
+                        <label for="timelineDropDown">Timeline</label>
                         <select name="timelineDropDown" id="timelineDropDown">
                             <option value="all">All</option>
                             <option value="range">From/To</option>
                         </select>
                     </div>
-
                     <div class="range" id="rangeinput" hidden>
                         <div class="field">
-                            <label for="from">From</label>
+                            <label for="fromDate">From</label>
                             <input type="date" id="fromDate">
                         </div>
                         <div class="field">
-                            <label for="to">To</label>
+                            <label for="toDate">To</label>
                             <input type="date" id="toDate">
                         </div>
                     </div>
                 </div>
             </div>
-                <div class="KPI">
-                    <div class="card kpi">
-                        <div class="kpi-label">Total Revenue</div>
-                        <div class="kpi-value" id="kpiRevenue">-</div>
-                        <div class="kpi-sub" id="kpiRevenueSub">&nbsp;</div>
-                    </div>
-
-                    <div class="card kpi">
-                        <div class="kpi-label">Total Cups Sold</div>
-                        <div class="kpi-value" id="kpiTotalCupsSold">-</div>
-                        <div class="kpi-sub" id="kpiTotalCupsSoldSub">&nbsp;</div>
-                    </div>
-
-                    <div class="card kpi">
-                        <div class="kpi-labelOR">Online Orders (Food Panda/Grab Food)</div>
-                        <div class="kpi-value" id="kpiOnlineOrders">-</div>
-                        <div class="kpi-sub" id="kpiOnlineOrdersSub">&nbsp;</div>
+            <div class="KPI">
+                <div class="card kpi">
+                    <div class="kpi-label">Total Revenue</div>
+                    <div class="kpi-value" id="kpiRevenue">-</div>
+                    <div class="kpi-sub" id="kpiRevenueSub">&nbsp;</div>
+                </div>
+                <div class="card kpi">
+                    <div class="kpi-label">Total Cups Sold</div>
+                    <div class="kpi-value" id="kpiTotalCupsSold">-</div>
+                    <div class="kpi-sub" id="kpiTotalCupsSoldSub">&nbsp;</div>
+                </div>
+                <div class="card kpi">
+                    <div class="kpi-label">Online Orders (Food Panda/Grab Food)</div>
+                    <div class="kpi-value" id="kpiOnlineOrders">-</div>
+                    <div class="kpi-sub" id="kpiOnlineOrdersSub">&nbsp;</div>
+                </div>
+            </div>
+            <div class="charts">
+                <div class="bigChart">
+                    <h2>Sales Overtime</h2>
+                    <div class="chartBox">
+                        <canvas id="salesChart"></canvas>
                     </div>
                 </div>
-
-                <div class="charts">
-                    <div class="bigChart">
-                        <h2>Sales Overtime</h2>
-                        <div class="chartBox">
-                            <canvas id="salesChart"></canvas>
-                        </div>
-                    </div>
-                    <div class="smallChart">
-                        <h2>Total Cups Sold</h2>
-                        <div class="chartBox">
-                            <canvas id="cupsoldChart"></canvas>
-                        </div>
+                <div class="smallChart">
+                    <h2>Total Cups Sold</h2>
+                    <div class="chartBox">
+                        <canvas id="cupsoldChart"></canvas>
                     </div>
                 </div>
-            </section>
+            </div>
+        </section>
 
+        <!-- 3. INVENTORY -->
         <section id="view-inventory" class="view" hidden>
             <div class="pageHeader">
                 <h1>Inventory</h1>
@@ -120,115 +113,99 @@
                     </div>
                 </div>
             </div>
-
-                <div class="barchart">
-                    <h2>Stocks</h2>
-                    <div class="chartBox">
-                        <canvas id="stockChart"></canvas>
-                    </div>
+            <div class="barchart">
+                <h2>Stocks</h2>
+                <div class="chartBox">
+                    <canvas id="stockChart"></canvas>
                 </div>
-
-                <div class="barchart">
-                    <h2>Stock Data</h2>
-                    <div>
-                        <table id="stockTable">
-                        <thead>     
+            </div>
+            <div class="barchart">
+                <h2>Stock Data</h2>
+                <div>
+                    <table id="stockTable">
+                        <thead>
                             <tr>
                                 <th>Products</th>
                                 <th>Branch</th>
-                                <th class="numAlignment">Stack On Hand</th>
+                                <th class="numAlignment">Stock On Hand</th>
                                 <th>Status</th>
                                 <th class="numAlignment">Add / Remove</th>
                             </tr>
                         </thead>
-                            <tbody id="stockBody"></tbody>
-                        </table>
-                    </div>
+                        <tbody id="stockBody"></tbody>
+                    </table>
                 </div>
-            </section>
+            </div>
+        </section>
 
-            <section id="view-settings" class="view" hidden>
-                <h1>Settings</h1>
-                <div class="settingsBorder">
-                    <h3>Dashboard Charts</h3>
-                    <label class="settingRow"> 
+        <!-- 4. SETTINGS -->
+        <section id="view-settings" class="view" hidden>
+            <h1>Settings</h1>
+            <div class="settingsBorder">
+                <h3>Dashboard Charts</h3>
+                <label class="settingRow">
                     <span>Sales Overtime</span>
-                        <input type="checkbox" class="switch" data-chart="salesChart" checked>
-                    </label>
+                    <input type="checkbox" class="switch" data-chart="salesChart" checked>
+                </label>
+                <label class="settingRow">
+                    <span>Total Cups Sold</span>
+                    <input type="checkbox" class="switch" data-chart="cupsoldChart" checked>
+                </label>
+                <label class="settingRow">
+                    <span>Top 5 Lowest Stock</span>
+                    <input type="checkbox" class="switch" data-chart="stockChart" checked>
+                </label>
+            </div>
+            <div class="settingsBorder">
+                <h3>Table</h3>
+                <label class="settingRow">
+                    <span>Stock Table</span>
+                    <input type="checkbox" class="switch" id="stockTableToggle">
+                </label>
+            </div>
+        </section>
 
-                    <label class="settingRow">
-                    <span>Total Cup Sold</span>
-                        <input type="checkbox" class="switch" data-chart="cupsoldChart" checked>
-                    </label>
+        <!-- 5. ABOUT -->
+        <section id="view-about" class="view" hidden>
+            <h1>About</h1>
 
-                    <label class="settingRow">
-                   <span>Top 5 Lowest Stock</span>
-                        <input type="checkbox" class="switch" data-chart="stockChart" checked>
-                    </label>
-                </div>
-                
-                <div class="settingsBorder">
-                    <h3>Table</h3>
-                    <label class="settingRow">
-                       <span>Stock Table</span> 
-                        <input type="checkbox" class="switch" id="stockTableToggle">
-                    </label>
-                </div>
-            </section>
+            <div class="aboutBorder aboutWide">
+                <h3>What is invenTrack?</h3>
+                <p>invenTrack is a web-based inventory tracking and sales analytics system for multi-branch food and beverage shops. It brings stock records and sales data into one place, so owners and staff can see what is selling, what is running low, and how each branch is performing. Many small shops still track stock and sales by hand or in separate spreadsheets. This makes it hard to know when to restock or which products earn the most. invenTrack replaces that with a single dashboard that reads sales and stock data and shows it in clear numbers and charts.</p>
+            </div>
 
-            <section id="view-about" class="view" hidden>
-                <h3>About</h3>
-                <div class="aboutBorder">
-                    <div class="aboutContent">
-                        <h3>What is invenTrack?</h3>
-                        <p>invenTrack is a web-based inventory tracking and sales analytics system for multi-branch food and beverage shops. It brings stock records and sales data into one place, so owners and staff can see what is selling, what is running low, and how each branch is performing. Many small shops still track stock and sales by hand or in separate spreadsheets. This makes it hard to know when to restock or which products earn the most. invenTrack replaces that with a single dashboard that reads sales and stock data and shows it in clear numbers and charts.</p></br>
-                    </div>
-                </div>
+            <div class="aboutBorder">
+                <h3>System Objectives</h3>
+                <ul>
+                    <li>Track Stock (Quantity) per Branch</li>
+                    <li>Flag Items with Low Stock</li>
+                    <li>Summarize sales performance with revenue, cups sold, and online orders</li>
+                    <li>Keep a record of every stock change for later analysis</li>
+                </ul>
+            </div>
 
-                <div class="aboutBorder">
-                    <div class="aboutContent">
-                        <h3>System Objectives</h3>
-                        <ul>
-                            <li>Track Stock (Quantity) per Branch</li>
-                            <li>Flag Items with Low Stock</li>
-                            <li>Summarize sales performance with revenue, cups sold, and online orders</li>
-                            <li>Keep a record of every stock change for later analysis</li>
-                        </ul></br>
-                    </div>
-                </div>
+            <div class="aboutBorder">
+                <h3>Development Team</h3>
+                <ul>
+                    <li><em>Bernido, Bernadette</em> - Front-End Developer (Mostly CSS)</li>
+                    <li><em>Chan, John Andrei</em> - Front-End Developer (Mostly HTML)</li>
+                    <li><em>Magdalena, Kathlyn</em> - Back-End Developer</li>
+                </ul>
+            </div>
 
-                <div class="aboutBorder">
-                    <div class="aboutContent">
-                        <h3>Tech Tools Used</h3>
-                        <ul>
-                            <i>MarkUp Language</i>
-                            <li>HTML</li></br>
-                            <i>Style Sheet</i>
-                            <li>CSS</li><br>
-                            <i>Programming Language</i>
-                            <li>Java Script</li><br>
-                            <i>Library</i>
-                            <li>Chart.js</li>
-                            <li>Node.js</li><br>
-                            <i>Version Control</i>
-                            <li>Git/Github(Repository)</li><br>
-                            <i>IDE</i>
-                            <li>Visual Studio Code</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="aboutBorder">
-                    <div class="aboutContent">
-                    <h3>Development Team</h3>
-                    <ul>
-                        <li><em>Bernido, Bernadette</em> - Front-End Developer (Mostly CSS)<br></li>
-                        <li><em>Chan, John Andrei</em> - Front-End Developer (Mostly HTML)<br></li>
-                        <li><em>Magdalena, Kathlyn</em> - Back-End Developer<br></li>
-                    </ul>
-                    </div>
-                </div>
-            </section>
-         </main>
-    </body>
+            <div class="aboutBorder aboutWide">
+                <h3>Tech Tools Used</h3>
+                <ul>
+                    <li><b>Markup Language:</b> HTML</li>
+                    <li><b>Style Sheet:</b> CSS</li>
+                    <li><b>Programming Language:</b> JavaScript</li>
+                    <li><b>Library:</b> Chart.js</li>
+                    <li><b>Runtime Environment:</b> Node.js</li>
+                    <li><b>Version Control:</b> Git/GitHub</li>
+                    <li><b>IDE:</b> Visual Studio Code</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+</body>
 </html>

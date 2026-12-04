@@ -1,572 +1,79 @@
-/* ---------- Basics ---------- */
+/* =====================================================
+   invenTrack STYLESHEET
+   Order follows index.html:
+   1. Colors and basics
+   2. Navbar
+   3. Main area and error box
+   4. Dashboard
+   5. Inventory
+   6. Settings
+   7. About
+   8. Responsive design
+===================================================== */
 
-/* Light theme colors. Everything below uses these variables. */
 
 /* =====================================
-   LIGHT MODE
+   1. COLORS AND BASICS
 ===================================== */
 
-
-:root {
-  --bg: #edf6f5;
-  --surface: #ffffff;
-  --ink: #102b35;
-  --muted: #536b72;
-  --line: #dce9e7;
-
-  --brand: #0ea697;
-  --accent: #0f8f83;
-
-  --field-bg: #ffffff;
-  --field-border: #d5e3e1;
-  --th-bg: #e6f4f2;
-
-  --chart-text: #000000;   /* light mode: black */
+:root {                                 /* LIGHT MODE colors */
+  --bg: #edf6f5;                        /* page background */
+  --surface: #ffffff;                   /* cards */
+  --ink: #102b35;                       /* main text */
+  --muted: #536b72;                     /* secondary text */
+  --line: #dce9e7;                      /* borders and lines */
+  --brand: #001123;                     /* navbar color */
+  --accent: #0f8f83;                    /* highlight color */
+  --field-bg: #ffffff;                  /* input background */
+  --field-border: #d5e3e1;              /* input border */
+  --th-bg: #e6f4f2;                     /* table header */
+  --chart-text: #000000;                /* chart text */
 }
 
-
-
-/* =====================================
-   DARK MODE
-===================================== */
-
-[data-theme="dark"] {
-  --bg: #11171d;             /* Dark page background */
-  --surface: #1a222b;        /* Dark cards */
-  --ink: #ffffff;            /* White main text */
-  --muted: #b8c2cc;          /* Secondary text */
-  --line: #303c46;           /* Dark borders */
-
+[data-theme="dark"] {                   /* DARK MODE colors */
+  --bg: #11171d;
+  --surface: #1a222b;
+  --ink: #ffffff;
+  --muted: #b8c2cc;
+  --line: #303c46;
   --brand: #0ea697;
   --accent: #25b8a8;
-
   --field-bg: #202a34;
   --field-border: #3a4755;
   --th-bg: #202a34;
-
-  color-scheme: dark;
-
-  
-  --chart-text: #ffffff;   /* dark mode: white */
+  --chart-text: #ffffff;
+  color-scheme: dark;                   /* dark browser controls */
 }
-
 
 * {
-  box-sizing: border-box;
+  box-sizing: border-box;               /* padding is included in width */
 }
-
 
 body {
   margin: 0;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family:Georgia, 'Times New Roman', Times, serif;
   font-size: 15px;
   line-height: 1.5;
   background: var(--bg);
   color: var(--ink);
 }
 
-main {
-  width: 100%;
-  max-width: none;
-  margin: 0 auto;
-  padding: 22px 30px 40px;
-}
-
-
-/* Makes the "hidden" attribute always win over display rules. */
 [hidden] {
-  display: none !important;
+  display: none !important;             /* hidden elements stay hidden */
 }
 
-h1 {
-  text-align: left;
+h1 {                                    /* page titles */
   margin: 0 0 16px;
   font-size: 30px;
+  text-align: left;
 }
 
-h2 {
+h2 {                                    /* chart and table titles */
   margin: 0 0 12px;
   font-size: 16px;
 }
 
-
-/* ---------- Navigation bar ---------- */
-
-.topbar {
-  background: var(--brand);
-  border-bottom: 1px solid var(--brand);
-}
-
-
-.topbar-inner {
-  width: 100%;
-  margin: 0 auto;
-  padding: 0 28px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 32px;
-}
-
-
-.logo {
-  height: 60px;
-  width: auto;
-  padding: 5px 5px;
-}
-
-.brand {
-  color: #ffffff;
-  font-size: 20px;
-  font-weight: 700;
-  padding: 16px 0;
-}
-
-
-nav {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0;
-  background: transparent;
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
-}
-
-nav a {
-  position: relative;
-  z-index: 1;
-  padding: 8px 18px;
-  border-radius: 999px;
-  color: #ffffff;
-  font-weight: 500;
-  text-decoration: none;
-  transition: color 0.3s;
-}
-
-nav a:hover {
-  color: #ffffff;
-}
-
-nav a.active {
-  color: #ffffff;
-  font-weight: 700;
-}
-
-.nav-indicator {
-  position: absolute;
-  z-index: 0;
-  top: 0;
-  left: 0;
-  width: 0;
-  height: 100%;
-  border-radius: 999px;
-  background: rgba(0, 80, 75, 0.35);
-  box-shadow: none;
-  transition: left 0.35s ease, width 0.35s ease;
-}
-
-
-/* ---------- Page layout ---------- */
-
-.themeSwitch {  
-  display: flex;                        /* ang lalagyan ng switch */
-  position: relative;                   /* para ang nasa loob ay madikit dito */
-  display: inline-block;
-  margin-left: auto;
-  cursor: pointer;                      /* hand cursor */
-}
-
-.themeSwitch input {                    /* ang totoong checkbox */
-  position: absolute;                   /* tinatanggal sa layout */
-  opacity: 0;                           /* invisible, pero gumagana pa rin */
-  width: 0;
-  height: 0;
-}
-
-.themeTrack {                           /* ang pahabang pill */
-  position: relative;                   /* para ang knob (::before) ay madikit dito */
-  display: flex;                        /* magkatabi ang sun at moon */
-  align-items: center;                  /* pantay sa gitna */
-  justify-content: space-between;       /* sun sa kaliwa, moon sa kanan */
-  width: 64px;                          /* lapad ng pill */
-  height: 30px;                         /* taas ng pill */
-  padding: 0 8px;                       /* space sa gilid, para hindi dikit ang icons */
-  border-radius: 999px;                 /* sobrang bilog = pill */
-  background: var(--field-border);      /* kulay kapag LIGHT mode (OFF): gray */
-  color: #013341;                       /* kulay ng sun at moon */
-  font-size: 14px;                      /* laki ng icons */
-  line-height: 1;
-  transition: background 0.3s;          /* smooth na pagpalit ng kulay */
-}
-
-.themeTrack span {                      /* ang sun at moon */
-  position: relative;
-  z-index: 0;                           /* nasa ILALIM ng knob */
-}
-
-.themeTrack::before {                   /* fake element: ang puting bilog (knob) */
-  content: "";                          /* kailangan para lumabas */
-  position: absolute;
-  top: 3px;                             /* 3px mula sa taas */
-  left: 3px;                            /* 3px mula sa kaliwa. Nasa kaliwa kapag LIGHT */
-  z-index: 1;                           /* nasa ITAAS ng icons. Kaya natatakpan ang icon na nasa ilalim niya */
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;                   /* perpektong bilog */
-  background: #ffffff;
-  transition: transform 0.3s;           /* smooth na paggalaw */
-}
-
-.themeSwitch input:checked + .themeTrack {   /* kapag naka-ON (DARK mode) */
-  background: var(--accent);            /* teal */
-}
-
-.themeSwitch input:checked + .themeTrack::before {
-  transform: translateX(34px);          /* ilipat ang knob pakanan. (64 lapad - 24 bilog - 6 gilid = 34) */
-}
-
-.themeSwitch input:focus-visible + .themeTrack {   /* kapag naka-focus gamit ang Tab key */
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-
-/* White rounded box used by the KPI cards and the chart sections. */
-.card,
-.bigChart,
-.smallChart,
-.barchart {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 20px;
-}
-
-
-
-/* ---------- Filters and form fields ---------- */
-
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 12px;
-  width: auto;
-  padding: 0;
-  background: transparent;
-  border: none;
-  border-radius: 0;
-}
-
-.pageHeader {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 20px;
-}
-
-.pageHeader h1 {                        /* ang h1 na nasa loob lang ng .pageHeader */
-  margin: 0;                            /* tinatanggal ang margin sa ilalim, para tama ang pagkakapantay sa filter */
-}
-
-.pageHeader .filters {                  /* ang .filters na nasa loob lang ng .pageHeader */
-  margin: 0;                            /* tinatanggal ang "margin: 0 auto 16px" na nilagay natin kanina. Kung hindi, mali ang pwesto */
-}
-
-.range {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-#view-dashboard .filters .field {
-  flex: 1;
-  min-width: 0;
-}
-
-#view-dashboard .filters select {
-  width: 100%;
-}
-
-.field label {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--muted);
-}
-
-select,
-input[type="text"],
-input[type="date"] {
-  height: 40px;
-  padding: 0 10px;
-  border: 1px solid var(--field-border);
-  border-radius: 8px;
-  background: var(--field-bg);
-  color: var(--ink);
-  font: inherit;
-}
-
-/* ---------- KPI cards ---------- */
-
-/* Row that holds the 3 KPI cards (class="KPI" in the HTML). */
-.KPI {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 16px;
-}
-
-.kpi {
-  flex: 1 1 220px;
-  min-width: 0;
-}
-
-.kpi-label {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--muted);
-}
-
-.kpi-labelOR {
-  font-size: 9px;
-  font-weight: 500;
-  color: var(--muted);
-}
-
-.kpi-value {
-  margin: 4px 0;
-  font-size: 30px;
-  font-weight: 700;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-
-.kpi-sub {
-  font-size: 13px;
-  color: var(--muted);
-}
-
-/* ---------- Charts ---------- */
-
-.charts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-}
-
-/* Sales chart takes twice the room of the cups chart. */
-.charts .bigChart {
-  flex: 2 1 520px;
-  min-width: 0;
-}
-
-.charts .smallChart {
-  flex: 1 1 320px;
-  min-width: 0;
-}
-
-/* Inventory sections stack with space between them. */
-.barchart {
-  margin-bottom: 16px;
-}
-
-/* Chart.js needs a box with a set height. */
-.chartBox {
-  position: relative;
-  height: 320px;
-}
-
-/* ---------- Table ---------- */
-
-/* The div around the table scrolls sideways on small screens. */
-.barchart > div:not(.chartBox) {
-  overflow-x: auto;
-}
-
-table {
-  width: 100%;
-  min-width: 560px;
-  border-collapse: collapse;
-}
-
-th,
-td {
-  padding: 10px 12px;
-  text-align: left;
-  border-bottom: 1px solid var(--line);
-}
-
-th {
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--muted);
-  background: var(--th-bg);
-}
-
-/* Number columns. */
-.numAlignment {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-.badge {
-  display: inline-block;
-  padding: 2px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.badge-ok {
-  color: #14683f;
-}
-
-.badge-low {
-  color: #7a4b00;
-}
-
-.badge-out {
-  color: #a3261b;
-}
-
-[data-theme="dark"] .badge-ok {
-  color: #7fd6a8;
-}
-
-[data-theme="dark"] .badge-low {
-  color: #f0c06a;
-}
-
-[data-theme="dark"] .badge-out {
-  color: #f2938a;
-}
-
-/* ---------- Settings ---------- */
-
-#view-settings h3 {
-  margin: 24px 0 10px;
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.settingRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--line);
-  cursor: pointer;
-}
-
-.switch {
-  appearance: none;                     /* tinatanggal ang itsura ng original na checkbox (yung parisukat na may check) */
-  -webkit-appearance: none;             /* kapareho ng nasa taas, para sa Chrome at Safari */
-  position: relative;                   /* para ang puting bilog (::before) ay madikit sa switch na ito */
-  width: 44px;                          /* lapad ng switch */
-  height: 24px;                         /* taas ng switch */
-  flex-shrink: 0;                       /* hindi pipigain ang switch kahit mahaba ang text */
-  margin: 0;                            /* tinatanggal ang default na margin ng checkbox */
-  border-radius: 999px;                 /* sobrang bilog na sulok = hugis pill */
-  background: var(--field-border);      /* kulay kapag OFF: gray */
-  cursor: pointer;                      /* hand cursor */
-  transition: background 0.3s;   
-}
-
-.switch::before {                       /* ::before = fake element na idinidikit ng CSS sa loob ng switch. Ito ang puting bilog */
-  content: "";                          /* KAILANGAN ito. Kapag wala, hindi lalabas ang fake element */
-  position: absolute;                   /* pwedeng ilagay sa eksaktong pwesto sa loob ng switch */
-  top: 3px;                             /* 3px mula sa taas ng switch */
-  left: 3px;                            /* 3px mula sa kaliwa. Nasa kaliwa siya kapag OFF */
-  width: 18px;                          /* lapad ng bilog */
-  height: 18px;                         /* taas ng bilog */
-  border-radius: 50%;                   /* 50% = perpektong bilog */
-  background: #ffffff;                  /* puti */
-  transition: transform 0.3s;           /* kapag gumalaw, smooth sa loob ng 0.3 seconds */
-}
-
-.switch:checked {                       /* :checked = kapag naka-ON ang checkbox */
-  background: var(--accent);            /* nagiging teal ang kulay ng switch */
-}
-
-.switch:checked::before {               /* ang puting bilog, kapag naka-ON ang switch */
-  transform: translateX(20px);          /* gumagalaw ng 20px papunta sa kanan. (44 lapad - 18 bilog - 6 gilid = 20) */
-}
-
-.switch:focus-visible {                 /* kapag naka-focus ang switch gamit ang Tab key sa keyboard */
-  outline: 2px solid var(--accent);     /* outline sa paligid para makita kung nasaan ka */
-  outline-offset: 2px;                  /* 2px na pagitan ng switch at outline */
-}
-
-.settingsBorder, .aboutBorder {
-  max-width: 640px;
-  margin: 0 auto 16px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 18px 20px 12px;
-}
-
-.aboutContent {
-  font-size: 13px;
-  text-align: justify;
-}
-
-.aboutContent h3 {
-  text-align: left;
-  font-size: 16px;
-  margin: auto;
-}
-
-.settingRow:last-child {                /* ang huling row sa loob ng bawat box */
-  border-bottom: none;                  /* tanggalin ang linya sa ilalim, para hindi doble sa border ng box */
-}
-
-/* ---------- Error box (app.js creates it when something fails to load) ---------- */
-
-.error {
-  margin-bottom: 16px;
-  padding: 12px 16px;
-  background: #fde6e3;
-  border: 1px solid #f0b5ae;
-  border-radius: 8px;
-  color: #8f1f15;
-}
-
-[data-theme="dark"] .error {
-  background: #41201c;
-  border-color: #6b3029;
-  color: #f2938a;
-}
-
-input[type="number"] {
-  width: 70px;
-  height: 34px;
-  padding: 0 8px;
-  border: 1px solid var(--field-border);
-  border-radius: 8px;
-  background: var(--field-bg);
-  color: var(--ink);
-  font: inherit;
-}
-
-button {
+button {                                /* general buttons */
   height: 34px;
   padding: 0 14px;
   border: 1px solid var(--field-border);
@@ -583,139 +90,519 @@ button:hover {
 
 
 /* =====================================
-   RESPONSIVE DESIGN
+   2. NAVBAR
 ===================================== */
 
-/* TABLET: 768px and below */
-@media screen and (max-width: 768px) {
+.topbar {
+  background: var(--brand);
+  border-bottom: 1px solid var(--brand);
+}
 
-  /* Main page spacing */
-  main {
-    padding: 20px 16px 36px;
-  }
+.topbar-inner {                         /* holds all navbar items */
+  display: flex;
+  flex-wrap: nowrap;                    /* one row */
+  align-items: center;
+  gap: 0 12px;                          /* space between items */
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 28px;
+}
 
-  /* Navigation */
-  .topbar-inner {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px 16px;
-    padding: 10px 16px;
-  }
+.logo {
+  width: auto;
+  height: 60px;
+  padding: 5px;
+}
 
-  nav {
-    order: 3;
-    width: 100%;
-    justify-content: center;
-    flex-wrap: wrap;
-  }
+.brand {                                /* "invenTrack" text */
+  padding: 16px 0;
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 700;
+}
 
-  .themeSwitch {
-    margin-left: auto;
-  }
+nav {
+  position: relative;                   /* for the moving pill */
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 
-  /* Dashboard and Inventory headers */
-  .pageHeader {
-    flex-direction: column;
-    align-items: flex-start;
-  }
+nav a {                                 /* navbar links */
+  position: relative;
+  z-index: 1;                           /* above the pill */
+  padding: 8px 10px;
+  border-radius: 999px;
+  color: #ffffff;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;                  /* text stays in one line */
+}
 
-  .pageHeader .filters {
-    width: 100%;
-    max-width: 100%;
-  }
+nav a.active {                          /* current page */
+  font-weight: 700;
+}
 
-  /* KPI cards */
-  .kpi {
-    flex: 1 1 200px;
-  }
+.nav-indicator {                        /* moving pill behind active link */
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: rgba(91, 116, 115, 0.35);
+  transition: left 0.35s ease, width 0.35s ease;
+}
 
-  /* Charts */
-  .charts .bigChart,
-  .charts .smallChart {
-    flex: 1 1 100%;
-  }
+.themeSwitch {                          /* light/dark switch */
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  margin-left: auto;                    /* pushes switch, Admin, Logout to the right */
+  cursor: pointer;
+}
+
+.themeSwitch input {                    /* real checkbox (invisible) */
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+}
+
+.themeTrack {                           /* switch background */
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 64px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--field-border);
+  color: #013341;
+  font-size: 14px;
+  line-height: 1;
+  transition: background 0.3s;
+}
+
+.themeTrack span {                      /* sun and moon */
+  position: relative;
+  z-index: 0;
+}
+
+.themeTrack::before {                   /* white circle */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.3s;
+}
+
+.themeSwitch input:checked + .themeTrack {
+  background: var(--accent);            /* color when dark mode is on */
+}
+
+.themeSwitch input:checked + .themeTrack::before {
+  transform: translateX(34px);          /* moves circle to the right */
+}
+
+.themeSwitch input:focus-visible + .themeTrack {
+  outline: 2px solid var(--accent);     /* keyboard focus */
+  outline-offset: 2px;
+}
+
+#invenTrackUserControls {               /* role and Logout (created by app.js) */
+  flex-shrink: 0;
 }
 
 
-/* MOBILE: 480px and below */
+/* =====================================
+   3. MAIN AREA AND ERROR BOX
+===================================== */
+
+main {
+  width: 100%;
+  margin: 0 auto;
+  padding: 22px 30px 40px;
+}
+
+.error {                                /* shown by app.js when loading fails */
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border: 1px solid #f0b5ae;
+  border-radius: 8px;
+  background: #fde6e3;
+  color: #8f1f15;
+}
+
+[data-theme="dark"] .error {
+  border-color: #6b3029;
+  background: #41201c;
+  color: #f2938a;
+}
+
+
+/* =====================================
+   4. DASHBOARD
+===================================== */
+
+/* ---------- Page header and filters ---------- */
+
+.pageHeader {                           /* title and filters */
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.pageHeader h1 {
+  margin: 0;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.field {                                /* label above input */
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field label {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+select,
+input[type="text"],
+input[type="date"] {
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--field-border);
+  border-radius: 8px;
+  background: var(--field-bg);
+  color: var(--ink);
+  font: inherit;
+}
+
+#view-dashboard .filters .field {
+  flex: 1;
+  min-width: 0;
+}
+
+#view-dashboard .filters select {
+  width: 100%;
+}
+
+.range {                                /* From/To dates */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+/* ---------- Shared white boxes ---------- */
+
+.card,
+.bigChart,
+.smallChart,
+.barchart {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+/* ---------- KPI cards ---------- */
+
+.KPI {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.kpi {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.kpi-label {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.kpi-value {
+  margin: 4px 0;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-sub {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ---------- Dashboard charts ---------- */
+
+.charts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.charts .bigChart {                     /* Sales Overtime */
+  flex: 2 1 520px;
+  min-width: 0;
+}
+
+.charts .smallChart {                   /* Total Cups Sold */
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.chartBox {                             /* chart height */
+  position: relative;
+  height: 320px;
+}
+
+
+/* =====================================
+   5. INVENTORY
+===================================== */
+
+.barchart {                             /* stock chart and table boxes */
+  margin-bottom: 16px;
+}
+
+.barchart > div:not(.chartBox) {
+  overflow-x: auto;                     /* table scrolls sideways */
+}
+
+table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+th {
+  background: var(--th-bg);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.numAlignment {                         /* number columns */
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge {                                /* stock status */
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.badge-ok  { color: #14683f; }
+.badge-low { color: #7a4b00; }
+.badge-out { color: #a3261b; }
+
+[data-theme="dark"] .badge-ok  { color: #7fd6a8; }
+[data-theme="dark"] .badge-low { color: #f0c06a; }
+[data-theme="dark"] .badge-out { color: #f2938a; }
+
+input[type="number"] {                  /* quantity box */
+  width: 70px;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--field-border);
+  border-radius: 8px;
+  background: var(--field-bg);
+  color: var(--ink);
+  font: inherit;
+}
+
+
+/* =====================================
+   6. SETTINGS
+===================================== */
+
+.settingsBorder {
+  max-width: 1000px;
+  margin: 0 auto 16px;
+  padding: 18px 20px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+#view-settings h3 {
+  margin: 24px 0 10px;
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.settingRow {                           /* label and switch */
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.settingRow:last-child {
+  border-bottom: none;                  /* no line on last row */
+}
+
+.switch {                               /* on/off switch */
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 44px;
+  height: 24px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--field-border);
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.switch::before {                       /* white circle */
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.3s;
+}
+
+.switch:checked {
+  background: var(--accent);
+}
+
+.switch:checked::before {
+  transform: translateX(20px);
+}
+
+.switch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+
+/* =====================================
+   7. ABOUT
+===================================== */
+
+#view-about {
+  display: grid;
+  grid-template-columns: 1fr 1fr;       /* two columns */
+  gap: 16px;
+  max-width: 1000px;                    /* About page width */
+  margin: 0 auto;
+}
+
+#view-about h1,
+.aboutWide {
+  grid-column: 1 / -1;                  /* full width */
+}
+
+#view-about h1 {
+  margin: 0;
+}
+
+.aboutBorder {                          /* About boxes */
+  padding: 20px 24px;
+  border: 2px solid var(--accent);
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 14px;
+}
+
+.aboutBorder h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.aboutBorder p,
+.aboutBorder ul {
+  margin: 12px 0 0;
+}
+
+
+/* =====================================
+   8. RESPONSIVE DESIGN
+===================================== */
+
+/* SMALL LAPTOP AND BELOW: 900px */
+@media screen and (max-width: 900px) {
+  .topbar-inner { flex-wrap: wrap; gap: 8px 12px; padding: 10px 16px; }  /* navbar can use two rows */
+  nav { order: 3; flex-wrap: wrap; justify-content: center; width: 100%; }  /* links go below */
+}
+
+/* TABLET: 768px and below */
+@media screen and (max-width: 768px) {
+  main { padding: 20px 16px 36px; }
+  .pageHeader { flex-direction: column; align-items: flex-start; }  /* title above filters */
+  .pageHeader .filters { width: 100%; }
+  .kpi { flex: 1 1 200px; }
+  .charts .bigChart,
+  .charts .smallChart { flex: 1 1 100%; }                          /* charts stack */
+  #view-about { grid-template-columns: 1fr; }                      /* one column */
+}
+
+/* PHONE: 480px and below */
 @media screen and (max-width: 480px) {
-
-  /* Main page */
-  main {
-    padding: 16px 12px 28px;
-  }
-
-  h1 {
-    font-size: 24px;
-  }
-
-  /* Navigation */
-  .topbar-inner {
-    gap: 8px;
-  }
-
-  nav {
-    gap: 2px;
-    padding: 4px;
-  }
-
-  nav a {
-    padding: 8px 10px;
-    font-size: 13px;
-  }
-
-  /* Filters */
-  .filters {
-    width: 100%;
-    max-width: 100%;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-    padding: 16px;
-  }
-
-  .filters .field {
-    width: 100%;
-  }
-
+  main { padding: 16px 12px 28px; }
+  h1 { font-size: 24px; }
+  .topbar-inner { gap: 8px; padding: 8px 10px; }
+  .logo { height: 44px; }                                          /* smaller logo */
+  .brand { display: none; }                                        /* logo only, to save space */
+  nav { gap: 2px; }
+  nav a { padding: 8px; font-size: 13px; }
+  .filters { flex-direction: column; align-items: stretch; width: 100%; }
+  .filters .field,
   .filters select,
-  .filters input[type="date"] {
-    width: 100%;
-  }
-
-  /* From/To date fields */
-  .range {
-    width: 100%;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  /* KPI cards */
-  .kpi {
-    flex: 1 1 100%;
-  }
-
-  .kpi-value {
-    font-size: 26px;
-  }
-
-  /* Chart cards */
-  .card,
-  .bigChart,
-  .smallChart,
-  .barchart {
-    padding: 14px;
-  }
-
-  .chartBox {
-    height: 260px;
-  }
-
-  /* Settings and About */
+  .filters input[type="date"] { width: 100%; }
+  .range { flex-direction: column; gap: 12px; width: 100%; }
+  .kpi { flex: 1 1 100%; }
+  .kpi-value { font-size: 26px; }
+  .card, .bigChart, .smallChart, .barchart { padding: 14px; }
+  .chartBox { height: 260px; }
   .settingsBorder,
-  .aboutBorder {
-    width: 100%;
-    padding: 16px;
-  }
-
+  .aboutBorder { padding: 16px; }
 }

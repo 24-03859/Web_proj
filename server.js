@@ -62,12 +62,14 @@ function handleChange(req, res) {
     if (body.length > 10000) req.destroy();
   });
   req.on("end", () => {
-    try {
-      const { item, branch, change } = JSON.parse(body);
-      if (typeof item !== "string" || typeof branch !== "string" ||
-          !Number.isInteger(change) || change === 0 || Math.abs(change) > 100000) {
-        return sendJson(res, 400, { error: "Invalid request" });
-      }
+  try {
+    const stamp = now();
+    const { item, branch, change } = JSON.parse(body);
+
+    if (typeof item !== "string" || typeof branch !== "string" ||
+        !Number.isInteger(change) || change === 0 || Math.abs(change) > 100000) {
+      return sendJson(res, 400, { error: "Invalid request" });
+    }
       const rows = readStock();
       const row = rows.find((r) => r.Item === item && r.Branch === branch);
       if (!row) return sendJson(res, 404, { error: "Item not found in Stock.csv" });

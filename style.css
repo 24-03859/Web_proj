@@ -470,6 +470,14 @@ input[type="number"] {                  /* quantity box */
   font: inherit;
 }
 
+.actionsCell {                          /* quantity box + Add + Remove stay on one line */
+  white-space: nowrap;
+}
+
+.actionsCell button {
+  flex-shrink: 0;
+}
+
 
 /* =====================================
    6. SETTINGS
@@ -684,6 +692,9 @@ input[type="number"] {                  /* quantity box */
   #invenTrackUser { font-size: 13px; }
   .promptButtons { justify-content: stretch; }
   .promptButtons button { flex: 1; }
+  th, td { padding: 10px 8px; }                                    /* tighter table cells */
+  .actionsCell input[type="number"] { width: 56px; height: 32px; }
+  .actionsCell button { height: 32px; padding: 0 10px; font-size: 13px; }
 }
 
 /* PHONE IN LANDSCAPE: short screen, so the navbar goes back to one row and charts fit the height */

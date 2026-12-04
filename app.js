@@ -613,7 +613,7 @@ function renderInventory() {
 
     // ACTIONS
     const actions = document.createElement("td");
-    actions.className = "numAlignment";
+    actions.className = "numAlignment actionsCell";
 
     const quantity = document.createElement("input");
 
@@ -629,7 +629,7 @@ function renderInventory() {
     const addButton = document.createElement("button");
 
     addButton.type = "button";
-    addButton.textContent = "Add";
+    addButton.textContent = "+";
 
     addButton.addEventListener("click", () => {
       const amount = readQuantity();
@@ -646,7 +646,7 @@ function renderInventory() {
     const removeButton = document.createElement("button");
 
     removeButton.type = "button";
-    removeButton.textContent = "Remove";
+    removeButton.textContent = "-";
 
     removeButton.addEventListener("click", () => {
       const amount = readQuantity();

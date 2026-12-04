@@ -1,100 +1,171 @@
-// =====================================================
-// Settings you can change
-// =====================================================
+// SETTINGS
 const DEFAULT_SETTINGS = {
   currency: "₱",
   dark: false,
-  // true = shown, false = hidden. The names match the checkboxes in the Settings page.
-  charts: { salesChart: true, cupsoldChart: true, stockChart: true, stockTable: true }
+  charts: {
+    salesChart: true,
+    cupsoldChart: true,
+    stockChart: true,
+    stockTable: true
+  }
 };
+
 const SETTINGS_KEY = "invenTrackSettings";
+const ONLINE_CHANNELS = ["foodpanda", "grabfood"];
+const LOW_STOCK_LEVEL = 20;
 
-// Orders from these channels count as "online orders"
-const ONLINE_CHANNELS = ["Foodpanda", "Grab Food"];
-
-// "ratio" = stock as a % of the reorder level (fair, because items use different units)
-// "raw"   = the plain stock_on_hand number
-const LOW_STOCK_RANKING = "ratio";
-
-// Colors that stay the same in both themes (the accent color comes from the CSS)
-const COLORS = { low: "#b7791f", out: "#c0392b" };
+const COLORS = {
+  low: "#b7791f",
+  out: "#c0392b"
+};
 
 const VIEWS = ["dashboard", "inventory", "settings", "about"];
 
-// =====================================================
-// Data (filled in after the CSV files are loaded)
-// =====================================================
+// DATA
 let orders = [];
 let inventory = [];
 let dataReady = false;
 let settings = loadSettings();
 
-// One entry per chart, so we can destroy and redraw them
-const charts = { sales: null, cups: null, stock: null };
+const charts = {
+  sales: null,
+  cups: null,
+  stock: null
+};
 
 const $ = (id) => document.getElementById(id);
 
-// =====================================================
-// Step 1: load the dataset (CSV files)
-// =====================================================
+// CSV FUNCTIONS
 async function loadCsv(url) {
-  const response = await fetch(url);
+  const response = await fetch(url, { cache: "no-store" });
+
   if (!response.ok) {
     throw new Error("Could not load " + url);
   }
+
   return parseCsv(await response.text());
 }
 
-// Turns CSV text into an array of objects, one per row.
 function parseCsv(text) {
-  const lines = text.replace(/^\uFEFF/, "").trim().split(/\r?\n/);
-  const headers = lines[0].split(",").map((h) => h.trim());
-  return lines.slice(1).map((line) => {
-    const cells = line.split(",");
-    const row = {};
-    headers.forEach((header, i) => {
-      row[header] = (cells[i] || "").trim();
+  const cleanText = text.replace(/^\uFEFF/, "").trim();
+
+  if (!cleanText) return [];
+
+  const lines = [];
+  let row = [];
+  let value = "";
+  let insideQuotes = false;
+
+  for (let i = 0; i < cleanText.length; i++) {
+    const char = cleanText[i];
+    const next = cleanText[i + 1];
+
+    if (char === '"' && insideQuotes && next === '"') {
+      value += '"';
+      i++;
+    } else if (char === '"') {
+      insideQuotes = !insideQuotes;
+    } else if (char === "," && !insideQuotes) {
+      row.push(value.trim());
+      value = "";
+    } else if ((char === "\n" || char === "\r") && !insideQuotes) {
+      if (char === "\r" && next === "\n") i++;
+
+      row.push(value.trim());
+
+      if (row.some((cell) => cell !== "")) {
+        lines.push(row);
+      }
+
+      row = [];
+      value = "";
+    } else {
+      value += char;
+    }
+  }
+
+  row.push(value.trim());
+
+  if (row.some((cell) => cell !== "")) {
+    lines.push(row);
+  }
+
+  if (lines.length < 2) return [];
+
+  const headers = lines[0].map((header) => header.trim());
+
+  return lines.slice(1).map((cells) => {
+    const result = {};
+
+    headers.forEach((header, index) => {
+      result[header] = (cells[index] || "").trim();
     });
-    return row;
+
+    return result;
   });
 }
 
+
+// DATA CONVERSION
 function toOrder(row) {
   return {
-    Date: row["Date"],
-    Product: row["Variety"],
+    Date: row["Date"] || "",
+    Product: row["Variety"] || "",
     Branch: row["Branch"] || "",
-    Order_Type: row["Order Type"],
-    Amount: Number(row["Amount"]),
-    Quantity: Number(row["Quantity"]),
-    Total_Sales: Number(row["Total Sales"]) 
+    Order_Type: row["Order Type"] || "",
+    Amount: Number(row["Amount"]) || 0,
+    Quantity: Number(row["Quantity"]) || 0,
+    Total_Sales: Number(row["Total Sales"]) || 0
   };
+}
+
+function getStockStatus(stock, suppliedStatus) {
+  if (stock <= 0) return "Out";
+
+  const status = String(suppliedStatus || "").trim().toLowerCase();
+
+  if (status === "low" || stock <= LOW_STOCK_LEVEL) {
+    return "Low";
+  }
+
+  return "In stock";
 }
 
 function toInventoryRow(row) {
+  const stock = Number(row["Stocks"]) || 0;
+
   return {
-    Date: row["Date"],
-    Item: row["Item"],
+    Date: row["Date"] || "",
+    Item: row["Item"] || "",
     Branch: row["Branch"] || "",
-    Stock_on_Hand: Number(row["Stocks"]),
-    Status: row["Status"]
+    Stock_on_Hand: stock,
+    Status: getStockStatus(stock, row["Status"])
   };
 }
 
-// =====================================================
-// Small helpers
-// =====================================================
-function money(n) {
-  return settings.currency + Math.round(n).toLocaleString("en-US");
+// GENERAL HELPERS
+function money(amount) {
+  return settings.currency +
+    Math.round(Number(amount) || 0).toLocaleString("en-US");
 }
 
 function shortDate(iso) {
-  return new Date(iso + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  if (!iso) return "";
+
+  return new Date(iso + "T00:00:00").toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric"
+  });
 }
 
 function longDate(iso) {
+  if (!iso) return "";
+
   return new Date(iso + "T00:00:00").toLocaleDateString("en-US", {
-    weekday: "short", month: "short", day: "numeric", year: "numeric"
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric"
   });
 }
 
@@ -104,48 +175,68 @@ function toIso(date) {
     String(date.getDate()).padStart(2, "0");
 }
 
-// Adds up values per key. Example: total revenue per date.
 function sumBy(rows, keyFn, valueFn) {
   const totals = new Map();
+
   rows.forEach((row) => {
     const key = keyFn(row);
+
+    if (!key) return;
+
     totals.set(key, (totals.get(key) || 0) + valueFn(row));
   });
+
   return totals;
 }
 
-// Compares branch names ignoring capital letters, spaces and symbols,
-// so "sanAntonio" matches "San Antonio" and "branch1" matches "Branch 1".
-function normalize(text) {
-  return String(text).toLowerCase().replace(/[^a-z0-9]/g, "");
+function normalize(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
 }
 
 function sameBranch(a, b) {
   return normalize(a) === normalize(b);
 }
 
-// Shows a red message box at the top of the page.
 function showError(message) {
+  const main = document.querySelector("main");
+
+  if (!main) return;
+
+  const existing = main.querySelector(".error");
+  if (existing) existing.remove();
+
   const box = document.createElement("div");
   box.className = "error";
   box.textContent = message;
-  document.querySelector("main").prepend(box);
+
+  main.prepend(box);
 }
 
-// Reads the theme colors from the CSS and gives them to Chart.js (axis text and grid lines).
+function clearError() {
+  const existing = document.querySelector("main .error");
+
+  if (existing) existing.remove();
+}
+
+// CHART THEME
 function applyChartTheme() {
   const css = getComputedStyle(document.documentElement);
   const get = (name) => css.getPropertyValue(name).trim();
+
   const theme = {
     accent: get("--accent"),
-    accentSoft: get("--accent") + "26",   // same color at about 15% opacity
+    accentSoft: get("--accent") + "26",
     text: get("--muted"),
     grid: get("--line")
   };
+
   if (typeof Chart !== "undefined") {
     Chart.defaults.color = theme.text;
     Chart.defaults.borderColor = theme.grid;
   }
+
   return theme;
 }
 
@@ -153,24 +244,28 @@ function drawChart(oldChart, canvasId, config) {
   if (oldChart) {
     oldChart.destroy();
   }
-  if (typeof Chart === "undefined") {
-    return null;
-  }
-  return new Chart($(canvasId), config);
+
+  if (typeof Chart === "undefined") return null;
+
+  const canvas = $(canvasId);
+
+  if (!canvas) return null;
+
+  return new Chart(canvas, config);
 }
 
-// =====================================================
-// Step 2: filter the orders (Branch + Timeline dropdowns)
-// =====================================================
+
+// DASHBOARD FILTERS
 function getFilteredOrders() {
   const branch = $("branchFilter").value;
   const timeMode = $("timelineDropDown").value;
+
   let from = $("fromDate").value;
   let to = $("toDate").value;
 
-  // If the user picks From after To, swap them
   if (timeMode === "range" && from && to && from > to) {
     [from, to] = [to, from];
+
     $("fromDate").value = from;
     $("toDate").value = to;
   }
@@ -179,46 +274,82 @@ function getFilteredOrders() {
     if (branch !== "all" && !sameBranch(order.Branch, branch)) {
       return false;
     }
+
     if (timeMode === "range") {
-      // Dates look like 2026-11-05, so plain text comparison works
       if (from && order.Date < from) return false;
       if (to && order.Date > to) return false;
     }
+
     return true;
   });
 }
 
-// =====================================================
-// Step 3 and 4: calculate and draw the Dashboard
-// =====================================================
+
+// DASHBOARD
 function renderDashboard() {
+  if (!dataReady) return;
+
   const theme = applyChartTheme();
   const rows = getFilteredOrders();
 
-  // KPIs
-  const revenue = rows.reduce((sum, o) => sum + o.Total_Sales, 0);
-  const cups = rows.reduce((sum, o) => sum + o.Quantity, 0);
-  const online = rows.filter((o) => ONLINE_CHANNELS.includes(o.Order_Type)).length;
+  // KPI CALCULATIONS
+  const revenue = rows.reduce(
+    (sum, order) => sum + order.Total_Sales,
+    0
+  );
+
+  const cups = rows.reduce(
+    (sum, order) => sum + order.Quantity,
+    0
+  );
+
+  const online = rows.filter((order) =>
+    ONLINE_CHANNELS.includes(normalize(order.Order_Type))
+  ).length;
+
   const count = rows.length;
 
+  // KPI DISPLAY
   $("kpiRevenue").textContent = money(revenue);
-  $("kpiRevenueSub").textContent = count ? money(revenue / count) + " per order" : "No orders";
-  $("kpiTotalCupsSold").textContent = cups.toLocaleString("en-US");
-  $("kpiTotalCupsSoldSub").textContent = count ? (cups / count).toFixed(1) + " cups per order" : "No orders";
-  $("kpiOnlineOrders").textContent = online.toLocaleString("en-US");
-  $("kpiOnlineOrdersSub").textContent = count
-    ? Math.round((online / count) * 100) + "% of " + count.toLocaleString("en-US") + " orders"
+
+  $("kpiRevenueSub").textContent = count
+    ? money(revenue / count) + " per order"
     : "No orders";
 
-  // Line chart: revenue per date
-  const revenueByDate = sumBy(rows, (o) => o.Date, (o) => o.Total_Sales);
+  $("kpiTotalCupsSold").textContent =
+    cups.toLocaleString("en-US");
+
+  $("kpiTotalCupsSoldSub").textContent = count
+    ? (cups / count).toFixed(1) + " cups per order"
+    : "No orders";
+
+  $("kpiOnlineOrders").textContent =
+    online.toLocaleString("en-US");
+
+  $("kpiOnlineOrdersSub").textContent = count
+    ? Math.round((online / count) * 100) +
+      "% of " + count.toLocaleString("en-US") + " orders"
+    : "No orders";
+
+  // SALES OVERTIME CHART
+  const revenueByDate = sumBy(
+    rows,
+    (order) => order.Date,
+    (order) => order.Total_Sales
+  );
+
   const dates = [...revenueByDate.keys()].sort();
-  const revenueValues = dates.map((d) => revenueByDate.get(d));
+
+  const revenueValues = dates.map((date) =>
+    revenueByDate.get(date)
+  );
 
   charts.sales = drawChart(charts.sales, "salesChart", {
     type: "line",
+
     data: {
       labels: dates.map(shortDate),
+
       datasets: [{
         label: "Sales",
         data: revenueValues,
@@ -230,33 +361,65 @@ function renderDashboard() {
         pointHoverRadius: 5
       }]
     },
+
     options: {
       maintainAspectRatio: false,
-      interaction: { mode: "index", intersect: false },
+
+      interaction: {
+        mode: "index",
+        intersect: false
+      },
+
       plugins: {
-        legend: { display: false },
+        legend: {
+          display: false
+        },
+
         tooltip: {
           callbacks: {
-            title: (items) => longDate(dates[items[0].dataIndex]),
-            label: (item) => " Sales: " + money(item.parsed.y)
+            title: (items) =>
+              longDate(dates[items[0].dataIndex]),
+
+            label: (item) =>
+              " Sales: " + money(item.parsed.y)
           }
         }
       },
+
       scales: {
-        y: { beginAtZero: true, ticks: { callback: (value) => money(value) } },
-        x: { ticks: { maxTicksLimit: 10 } }
+        y: {
+          beginAtZero: true,
+          ticks: {
+            callback: (value) => money(value)
+          }
+        },
+
+        x: {
+          ticks: {
+            maxTicksLimit: 10
+          }
+        }
       }
     }
   });
 
-  // Bar chart: top 3 products by cups sold
-  const cupsByProduct = sumBy(rows, (o) => o.Product, (o) => o.Quantity);
-  const top3 = [...cupsByProduct.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
+  // TOTAL CUPS SOLD CHART
+  const cupsByProduct = sumBy(
+    rows,
+    (order) => order.Product,
+    (order) => order.Quantity
+  );
+
+  const top3 = [...cupsByProduct.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3);
 
   charts.cups = drawChart(charts.cups, "cupsoldChart", {
     type: "bar",
+
     data: {
       labels: top3.map((item) => item[0]),
+
       datasets: [{
         label: "Cups sold",
         data: top3.map((item) => item[1]),
@@ -264,239 +427,396 @@ function renderDashboard() {
         borderRadius: 4
       }]
     },
+
     options: {
       indexAxis: "y",
       maintainAspectRatio: false,
+
       plugins: {
-        legend: { display: false },
-        tooltip: { callbacks: { label: (item) => " " + item.parsed.x.toLocaleString("en-US") + " cups" } }
+        legend: {
+          display: false
+        },
+
+        tooltip: {
+          callbacks: {
+            label: (item) =>
+              " " + item.parsed.x.toLocaleString("en-US") + " cups"
+          }
+        }
       },
+
       scales: {
-        x: { beginAtZero: true, title: { display: true, text: "Cups sold" } }
+        x: {
+          beginAtZero: true,
+          title: {
+            display: true,
+            text: "Cups sold"
+          }
+        }
       }
     }
   });
 }
 
-// =====================================================
-// Inventory page
-// =====================================================
+
+// INVENTORY
 function stockStatus(row) {
-  const s = String(row.Status).toLowerCase();
-  if (s === "out") return "out";
-  if (s === "low") return "low";
+  const stock = Number(row.Stock_on_Hand) || 0;
+
+  if (stock <= 0) return "out";
+  if (stock <= LOW_STOCK_LEVEL) return "low";
+
   return "ok";
 }
 
-const STATUS_LABEL = { ok: "In stock", low: "Low", out: "Out" };
+const STATUS_LABEL = {
+  ok: "In stock",
+  low: "Low",
+  out: "Out"
+};
 
 function makeCell(text, className) {
   const td = document.createElement("td");
+
   td.textContent = text;
-  if (className) td.className = className;
+
+  if (className) {
+    td.className = className;
+  }
+
   return td;
 }
 
-// Sends the change to the server, which updates Stock.csv and the log.
+
+// ADD / REMOVE STOCK
 async function changeStock(row, amount) {
+  if (!Number.isInteger(amount) || amount === 0) {
+    alert("Please enter a valid stock quantity.");
+    return;
+  }
+
+  if (row.Stock_on_Hand + amount < 0) {
+    alert(
+      "Remove value is greater than current stock amount. " +
+      row.Item + " only has " + row.Stock_on_Hand + " left."
+    );
+    return;
+  }
+
   try {
-    const res = await fetch("/api/stock", {
+    const response = await fetch("/api/stock", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ item: row.Item, branch: row.Branch, change: amount })
+
+      headers: {
+        "Content-Type": "application/json"
+      },
+
+      body: JSON.stringify({
+        item: row.Item,
+        branch: row.Branch,
+        change: amount
+      })
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Server error");
-    row.Stock_on_Hand = data.stocks;
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Server error");
+    }
+
+    row.Stock_on_Hand = Number(data.stocks);
     row.Status = data.status;
     row.Date = data.date;
+
     renderInventory();
-  } catch (err) {
-    alert("Could not save the change. Is the server running (node server.js)?\n" + err.message);
+
+  } catch (error) {
+    alert(
+      "Could not save the stock change.\n\n" +
+      "Make sure the server is running using node server.js.\n\n" +
+      error.message
+    );
   }
 }
 
+
+// INVENTORY DISPLAY
 function renderInventory() {
+  if (!dataReady) return;
+
   const theme = applyChartTheme();
   const branch = $("inventoryBranch").value;
-  const rows = inventory
-    .filter((r) => sameBranch(r.Branch, branch))
-    .sort((a, b) => a.Stock_on_Hand - b.Stock_on_Hand || a.Item.localeCompare(b.Item));
 
-  // Bar chart: 5 items with the least stock
+  const rows = inventory
+    .filter((row) => sameBranch(row.Branch, branch))
+    .sort((a, b) =>
+      a.Stock_on_Hand - b.Stock_on_Hand ||
+      a.Item.localeCompare(b.Item)
+    );
+
+  // FIVE LOWEST STOCK ITEMS
   const lowest = rows.slice(0, 5);
 
   charts.stock = drawChart(charts.stock, "stockChart", {
     type: "bar",
+
     data: {
-      labels: lowest.map((r) => r.Item),
+      labels: lowest.map((row) => row.Item),
+
       datasets: [{
-        data: lowest.map((r) => r.Stock_on_Hand),
-        backgroundColor: lowest.map((r) => {
-          const status = stockStatus(r);
-          return status === "ok" ? theme.accent : COLORS[status];
+        data: lowest.map((row) => row.Stock_on_Hand),
+
+        backgroundColor: lowest.map((row) => {
+          const status = stockStatus(row);
+
+          return status === "ok"
+            ? theme.accent
+            : COLORS[status];
         }),
+
         borderRadius: 4
       }]
     },
+
     options: {
       indexAxis: "y",
       maintainAspectRatio: false,
+
       plugins: {
-        legend: { display: false },
+        legend: {
+          display: false
+        },
+
         tooltip: {
           callbacks: {
-            label: (item) => " " + lowest[item.dataIndex].Stock_on_Hand + " on hand"
+            label: (item) =>
+              " " + lowest[item.dataIndex].Stock_on_Hand + " on hand"
           }
         }
       },
+
       scales: {
-        x: { beginAtZero: true, title: { display: true, text: "Stock on hand" } }
+        x: {
+          beginAtZero: true,
+
+          title: {
+            display: true,
+            text: "Stock on hand"
+          }
+        }
       }
     }
   });
 
-  // Table: all stock rows for the chosen branch
+  // STOCK TABLE
   const body = $("stockBody");
   body.textContent = "";
-  rows.forEach((r) => {
-    const tr = document.createElement("tr");
-    tr.appendChild(makeCell(r.Item));
-    tr.appendChild(makeCell(r.Branch));
-    tr.appendChild(makeCell(r.Stock_on_Hand.toLocaleString("en-US"), "numAlignment"));
 
-    const status = stockStatus(r);
-    const td = document.createElement("td");
+  rows.forEach((row) => {
+    const tr = document.createElement("tr");
+
+    tr.appendChild(makeCell(row.Item));
+    tr.appendChild(makeCell(row.Branch));
+
+    tr.appendChild(
+      makeCell(
+        row.Stock_on_Hand.toLocaleString("en-US"),
+        "numAlignment"
+      )
+    );
+
+    // STATUS
+    const status = stockStatus(row);
+
+    const statusCell = document.createElement("td");
     const badge = document.createElement("span");
+
     badge.className = "badge badge-" + status;
     badge.textContent = STATUS_LABEL[status];
-    td.appendChild(badge);
-    tr.appendChild(td);
 
-        const actions = document.createElement("td");
+    statusCell.appendChild(badge);
+    tr.appendChild(statusCell);
+
+    // ACTIONS
+    const actions = document.createElement("td");
     actions.className = "numAlignment";
-    const qty = document.createElement("input");
-    qty.type = "number";
-    qty.min = "1";
-    qty.value = "0";
-    qty.setAttribute("aria-label", "Quantity");
-        const readQty = () => parseInt(qty.value, 10);
 
-    const addBtn = document.createElement("button");
-    addBtn.type = "button";
-    addBtn.textContent = "Add";
-    addBtn.addEventListener("click", () => {
-      const n = readQty();
-      if (!Number.isInteger(n) || n <= 0) {
-        alert("Can't add 0 quantity for " + r.Item + ". Enter 1 or more.");
+    const quantity = document.createElement("input");
+
+    quantity.type = "number";
+    quantity.min = "1";
+    quantity.step = "1";
+    quantity.value = "0";
+    quantity.setAttribute("aria-label", "Quantity");
+
+    const readQuantity = () => Number(quantity.value);
+
+    // ADD
+    const addButton = document.createElement("button");
+
+    addButton.type = "button";
+    addButton.textContent = "Add";
+
+    addButton.addEventListener("click", () => {
+      const amount = readQuantity();
+
+      if (!Number.isInteger(amount) || amount <= 0) {
+        alert("Enter a quantity of 1 or more.");
         return;
       }
-      changeStock(r, n);
+
+      changeStock(row, amount);
     });
 
-    const removeBtn = document.createElement("button");
-    removeBtn.type = "button";
-    removeBtn.textContent = "Remove";
-    removeBtn.addEventListener("click", () => {
-      const n = readQty();
-      if (!Number.isInteger(n) || n <= 0) {
-        alert("Can't remove 0 quantity for " + r.Item + ". Enter 1 or more.");
+    // REMOVE
+    const removeButton = document.createElement("button");
+
+    removeButton.type = "button";
+    removeButton.textContent = "Remove";
+
+    removeButton.addEventListener("click", () => {
+      const amount = readQuantity();
+
+      if (!Number.isInteger(amount) || amount <= 0) {
+        alert("Enter a quantity of 1 or more.");
         return;
       }
-      if (n > r.Stock_on_Hand) {
-        alert("Remove value is greater than current stock amount. " +
-              r.Item + " only has " + r.Stock_on_Hand + " left.");
+
+      if (amount > row.Stock_on_Hand) {
+        alert(
+          "Remove value is greater than current stock amount. " +
+          row.Item + " only has " + row.Stock_on_Hand + " left."
+        );
         return;
       }
-      changeStock(r, -n);
+
+      changeStock(row, -amount);
     });
-    actions.append(qty, " ", addBtn, " ", removeBtn);
+
+    actions.append(
+      quantity,
+      " ",
+      addButton,
+      " ",
+      removeButton
+    );
+
     tr.appendChild(actions);
-
     body.appendChild(tr);
   });
 }
 
-// =====================================================
-// Settings page (saved in the browser with localStorage)
-// =====================================================
+
+// SETTINGS
 function loadSettings() {
   try {
-    const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {};
+    const saved = JSON.parse(
+      localStorage.getItem(SETTINGS_KEY)
+    ) || {};
+
     return {
       ...DEFAULT_SETTINGS,
       ...saved,
-      charts: { ...DEFAULT_SETTINGS.charts, ...(saved.charts || {}) }
+
+      charts: {
+        ...DEFAULT_SETTINGS.charts,
+        ...(saved.charts || {})
+      }
     };
-  } catch (err) {
-    return { ...DEFAULT_SETTINGS, charts: { ...DEFAULT_SETTINGS.charts } };
+
+  } catch (error) {
+    return {
+      ...DEFAULT_SETTINGS,
+      charts: { ...DEFAULT_SETTINGS.charts }
+    };
   }
 }
 
 function saveSettings() {
   try {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-  } catch (err) {
-    // Saving can fail in private windows. The page still works for this visit.
+    localStorage.setItem(
+      SETTINGS_KEY,
+      JSON.stringify(settings)
+    );
+  } catch (error) {
+    // Settings remain active for the current visit.
   }
 }
 
-// Finds the checkbox for a setting. The table checkbox shares its id with the table,
-// so it is searched inside the Settings page only.
 function getToggle(key) {
-  return key === "stockTable"
-    ? document.querySelector("#view-settings #stockTable")
-    : document.querySelector('[data-chart="' + key + '"]');
+  if (key === "stockTable") {
+    return document.querySelector(
+      "#view-settings #stockTable"
+    );
+  }
+
+  return document.querySelector(
+    '[data-chart="' + key + '"]'
+  );
 }
 
-// Finds the box (card) that holds a chart or the table, so the whole box can be hidden.
+// Finds the correct card for each chart or table.
 function getCard(key) {
-  const element = key === "stockTable" ? document.querySelector("table#stockTable") : $(key);
-  return element ? element.closest(".bigChart, .smallChart, .barchart") : null;
+  if (key === "stockTable") {
+    const table = $("stockTable");
+    return table ? table.closest(".barchart") : null;
+  }
+
+  const element = $(key);
+
+  return element
+    ? element.closest(".bigChart, .smallChart, .barchart")
+    : null;
 }
 
 function applyVisibility() {
   Object.keys(settings.charts).forEach((key) => {
     const card = getCard(key);
-    if (card) card.hidden = !settings.charts[key];
+
+    if (card) {
+      card.hidden = !settings.charts[key];
+    }
   });
 }
 
-// Makes the page match the saved settings (theme, checkboxes, hidden charts).
 function applySettings() {
-  document.documentElement.dataset.theme = settings.dark ? "dark" : "light";
   $("darkMode").checked = settings.dark;
 
+  document.documentElement.dataset.theme =
+    settings.dark ? "dark" : "light";
+
   Object.keys(settings.charts).forEach((key) => {
-    const box = getToggle(key);
-    if (box) box.checked = settings.charts[key];
+    const checkbox = getToggle(key);
+
+    if (checkbox) {
+      checkbox.checked = settings.charts[key];
+    }
   });
+
   applyVisibility();
 }
 
-// =====================================================
-// Navigation (Dashboard, Inventory, Settings, About)
-// =====================================================
-// The HTML has no About section yet, so this creates a simple one.
-function ensureAboutSection() {
-  if ($("view-about")) return;
-  const section = document.createElement("section");
-  section.id = "view-about";
-  section.className = "view";
-  section.hidden = true;
-  document.querySelector("main").appendChild(section);
-}
-
+// NAVIGATION
 function currentView() {
   const wanted = location.hash.replace("#", "");
-  return VIEWS.includes(wanted) ? wanted : "dashboard";
+
+  return VIEWS.includes(wanted)
+    ? wanted
+    : "dashboard";
 }
 
 function renderCurrentView() {
   if (!dataReady) return;
+
   const view = currentView();
-  if (view === "dashboard") renderDashboard();
-  if (view === "inventory") renderInventory();
+
+  if (view === "dashboard") {
+    renderDashboard();
+  }
+
+  if (view === "inventory") {
+    renderInventory();
+  }
 }
 
 function showView() {
@@ -508,7 +828,9 @@ function showView() {
 
   document.querySelectorAll("#navbar a").forEach((link) => {
     const active = link.dataset.view === view;
+
     link.classList.toggle("active", active);
+
     if (active) {
       link.setAttribute("aria-current", "page");
     } else {
@@ -516,97 +838,443 @@ function showView() {
     }
   });
 
-  // Draw charts only when their page is visible
   renderCurrentView();
 }
 
-// =====================================================
-// Start
-// =====================================================
+
+// EVENT LISTENERS
 function wireEvents() {
   window.addEventListener("hashchange", showView);
 
-  // Dashboard filters
+  // DASHBOARD FILTERS
   $("branchFilter").addEventListener("change", renderDashboard);
+
   $("timelineDropDown").addEventListener("change", () => {
-    $("rangeinput").hidden = $("timelineDropDown").value !== "range";
+    $("rangeinput").hidden =
+      $("timelineDropDown").value !== "range";
+
     renderDashboard();
   });
+
   $("fromDate").addEventListener("change", renderDashboard);
   $("toDate").addEventListener("change", renderDashboard);
 
-  // Inventory filter
-  $("inventoryBranch").addEventListener("change", renderInventory);
+  // INVENTORY FILTER
+  $("inventoryBranch").addEventListener(
+    "change",
+    renderInventory
+  );
 
-  // Settings: show or hide each chart and the table
+  // CHART AND TABLE SETTINGS
   Object.keys(DEFAULT_SETTINGS.charts).forEach((key) => {
-    const box = getToggle(key);
-    if (!box) return;
-    box.addEventListener("change", () => {
-      settings.charts[key] = box.checked;
+    const checkbox = getToggle(key);
+
+    if (!checkbox) return;
+
+    checkbox.addEventListener("change", () => {
+      settings.charts[key] = checkbox.checked;
+
       saveSettings();
       applyVisibility();
       renderCurrentView();
     });
   });
 
-  // Settings: dark mode
+  // DARK MODE
   $("darkMode").addEventListener("change", () => {
     settings.dark = $("darkMode").checked;
+
     saveSettings();
     applySettings();
-    renderCurrentView();   // redraw the charts with the new colors
+    renderCurrentView();
   });
 }
 
+
+// INITIALIZATION
 async function init() {
-  ensureAboutSection();
   applySettings();
   wireEvents();
   showView();
 
   if (typeof Chart === "undefined") {
-    showError("Chart.js did not load, so the charts cannot be drawn. Check the empty <script src=\"\"> line in index.html.");
+    showError(
+      "Chart.js did not load. Check your internet connection."
+    );
   }
-  
+
   try {
     const [orderRows, inventoryRows] = await Promise.all([
       loadCsv("Sales.csv"),
       loadCsv("Stock.csv")
     ]);
+
     orders = orderRows.map(toOrder);
-    const allStock = inventoryRows.map(toInventoryRow);
-  const newest = new Map();   // latest row for each Item + Branch
-  allStock.forEach((r) => {
-    const key = r.Item + "|" + r.Branch;
-    const old = newest.get(key);
-    if (!old || r.Date > old.Date) newest.set(key, r);
-  });
-  inventory = [...newest.values()];
-  } catch (err) {
-    showError("Could not load the CSV files. If you opened index.html by double-clicking it, " +
-      "browsers block this. Run a local server instead (VS Code Live Server, or run " +
-      "\"python -m http.server\" in this folder and open http://localhost:8000).");
+
+    // Stock.csv contains one current row per Item and Branch.
+    inventory = inventoryRows.map(toInventoryRow);
+
+    clearError();
+
+  } catch (error) {
+    showError(
+      "Could not load Sales.csv or Stock.csv. " +
+      "Start the project using node server.js and open " +
+      "http://localhost:3000. Details: " + error.message
+    );
+
     return;
   }
 
-  // Set the From/To pickers to the dates found in the data (default: last 30 days)
-  const dates = orders.map((o) => o.Date).sort();
-  const minDate = dates[0];
-  const maxDate = dates[dates.length - 1];
-  const start = new Date(maxDate + "T00:00:00");
-  start.setDate(start.getDate() - 29);
-  const defaultFrom = toIso(start) > minDate ? toIso(start) : minDate;
+  // SET DASHBOARD DATE RANGE
+  const dates = orders
+    .map((order) => order.Date)
+    .filter(Boolean)
+    .sort();
 
-  ["fromDate", "toDate"].forEach((id) => {
-    $(id).min = minDate;
-    $(id).max = maxDate;
-  });
-  $("fromDate").value = defaultFrom;
-  $("toDate").value = maxDate;
+  if (dates.length > 0) {
+    const minDate = dates[0];
+    const maxDate = dates[dates.length - 1];
+
+    const start = new Date(maxDate + "T00:00:00");
+    start.setDate(start.getDate() - 29);
+
+    const defaultFrom =
+      toIso(start) > minDate
+        ? toIso(start)
+        : minDate;
+
+    ["fromDate", "toDate"].forEach((id) => {
+      $(id).min = minDate;
+      $(id).max = maxDate;
+    });
+
+    $("fromDate").value = defaultFrom;
+    $("toDate").value = maxDate;
+  }
+
+  $("rangeinput").hidden =
+    $("timelineDropDown").value !== "range";
 
   dataReady = true;
+
   showView();
 }
 
 init();
+
+
+// INVENTRACK LOGIN FEATURE
+// admin - admin123 , staff - staff123
+
+(function () {
+  const ACCOUNTS = [
+    {
+      username: "admin",
+      password: "admin123",
+      role: "Admin"
+    },
+    {
+      username: "staff",
+      password: "staff123",
+      role: "Staff"
+    }
+  ];
+
+  let currentUser = null;
+
+  // LOGIN DESIGN
+  const loginStyles = document.createElement("style");
+
+  loginStyles.textContent = `
+    #invenTrackLogin {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg, #f3f5f7);
+      padding: 20px;
+    }
+
+    #invenTrackLogin .login-box {
+      width: 100%;
+      max-width: 390px;
+      padding: 35px;
+      background: var(--surface, white);
+      border: 1px solid var(--line, #dde3e9);
+      border-radius: 14px;
+      box-shadow: 0 8px 30px rgba(0,0,0,.08);
+    }
+
+    #invenTrackLogin h2 {
+      margin: 0 0 8px;
+      color: var(--ink, #1b2530);
+      text-align: center;
+    }
+
+    #invenTrackLogin .login-subtitle {
+      color: var(--muted, #5b6876);
+      text-align: center;
+      margin-bottom: 25px;
+      font-size: 14px;
+    }
+
+    #invenTrackLogin label {
+      display: block;
+      margin: 14px 0 6px;
+      color: var(--ink, #1b2530);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    #invenTrackLogin input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      border: 1px solid var(--line, #dde3e9);
+      border-radius: 7px;
+      background: var(--field, white);
+      color: var(--ink, #1b2530);
+      font: inherit;
+    }
+
+    #invenTrackLogin button {
+      width: 100%;
+      margin-top: 22px;
+      padding: 12px;
+      border: none;
+      border-radius: 7px;
+      background: var(--accent, #0f6e66);
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    #invenTrackLogin .login-error {
+      color: #c0392b;
+      font-size: 13px;
+      margin-top: 12px;
+      text-align: center;
+      min-height: 18px;
+    }
+
+    #invenTrackLogout {
+      margin-left: 12px;
+      padding: 8px 13px;
+      border: 1px solid var(--line, #dde3e9);
+      border-radius: 6px;
+      background: var(--surface, white);
+      color: var(--ink, #1b2530);
+      cursor: pointer;
+      font: inherit;
+    }
+
+    #invenTrackUser {
+      margin-left: 10px;
+      color: var(--muted, #5b6876);
+      font-size: 13px;
+    }
+  `;
+
+  document.head.appendChild(loginStyles);
+
+  // CREATE LOGIN SCREEN
+  const loginScreen = document.createElement("div");
+
+  loginScreen.id = "invenTrackLogin";
+
+  loginScreen.innerHTML = `
+    <div class="login-box">
+      <h2>InvenTrack</h2>
+      <div class="login-subtitle">
+        Inventory Tracking and Sales Forecasting System
+      </div>
+
+      <form id="invenTrackLoginForm">
+        <label for="loginUsername">Username</label>
+        <input
+          type="text"
+          id="loginUsername"
+          placeholder="Enter username"
+          autocomplete="username"
+          required
+        >
+
+        <label for="loginPassword">Password</label>
+        <input
+          type="password"
+          id="loginPassword"
+          placeholder="Enter password"
+          autocomplete="current-password"
+          required
+        >
+
+        <button type="submit">Log In</button>
+        <div class="login-error" id="loginError"></div>
+      </form>
+    </div>
+  `;
+
+  document.body.appendChild(loginScreen);
+
+  // ADD LOGOUT BUTTON
+  function addUserControls() {
+    if (document.getElementById("invenTrackLogout")) return;
+
+    const navbar = document.querySelector(".topbar-inner") ||
+                   document.querySelector(".topbar");
+
+    if (!navbar) return;
+
+    const controls = document.createElement("div");
+    controls.id = "invenTrackUserControls";
+
+    controls.style.display = "flex";
+    controls.style.alignItems = "center";
+    controls.style.marginLeft = "auto";
+
+    controls.innerHTML = `
+      <span id="invenTrackUser"></span>
+      <button type="button" id="invenTrackLogout">
+        Logout
+      </button>
+    `;
+
+    navbar.appendChild(controls);
+
+    document.getElementById("invenTrackLogout")
+      .addEventListener("click", logout);
+  }
+
+  // ROLE PERMISSIONS
+  function applyRolePermissions() {
+    const settingsLink = document.querySelector(
+      '#navbar a[data-view="settings"]'
+    );
+
+    if (settingsLink) {
+      settingsLink.hidden = currentUser.role !== "Admin";
+    }
+
+    if (currentUser.role === "Staff" &&
+        location.hash === "#settings") {
+      location.hash = "#dashboard";
+    }
+
+    const userLabel = document.getElementById("invenTrackUser");
+
+    if (userLabel) {
+      userLabel.textContent =
+        currentUser.username + " (" + currentUser.role + ")";
+    }
+  }
+
+  // LOGIN
+  document.getElementById("invenTrackLoginForm")
+    .addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      const username = document.getElementById("loginUsername")
+        .value.trim();
+
+      const password = document.getElementById("loginPassword")
+        .value;
+
+      const account = ACCOUNTS.find((user) =>
+        user.username === username &&
+        user.password === password
+      );
+
+      if (!account) {
+        document.getElementById("loginError").textContent =
+          "Invalid username or password.";
+
+        return;
+      }
+
+      currentUser = account;
+
+      sessionStorage.setItem(
+        "invenTrackUser",
+        JSON.stringify({
+          username: account.username,
+          role: account.role
+        })
+      );
+
+      loginScreen.style.display = "none";
+
+      addUserControls();
+      applyRolePermissions();
+
+      if (typeof showView === "function") {
+        showView();
+      }
+    });
+
+  // LOGOUT
+  function logout() {
+    sessionStorage.removeItem("invenTrackUser");
+    currentUser = null;
+
+    const controls = document.getElementById(
+      "invenTrackUserControls"
+    );
+
+    if (controls) controls.remove();
+
+    const settingsLink = document.querySelector(
+      '#navbar a[data-view="settings"]'
+    );
+
+    if (settingsLink) settingsLink.hidden = false;
+
+    loginScreen.style.display = "flex";
+
+    document.getElementById("loginUsername").value = "";
+    document.getElementById("loginPassword").value = "";
+    document.getElementById("loginError").textContent = "";
+
+    location.hash = "#dashboard";
+  }
+
+  // RESTORE SESSION
+  try {
+    const saved = JSON.parse(
+      sessionStorage.getItem("invenTrackUser")
+    );
+
+    if (saved) {
+      const account = ACCOUNTS.find((user) =>
+        user.username === saved.username &&
+        user.role === saved.role
+      );
+
+      if (account) {
+        currentUser = account;
+        loginScreen.style.display = "none";
+
+        addUserControls();
+        applyRolePermissions();
+      } else {
+        sessionStorage.removeItem("invenTrackUser");
+      }
+    }
+  } catch (error) {
+    sessionStorage.removeItem("invenTrackUser");
+  }
+
+  // PREVENT STAFF FROM OPENING SETTINGS THROUGH URL
+  window.addEventListener("hashchange", function () {
+    if (
+      currentUser &&
+      currentUser.role === "Staff" &&
+      location.hash === "#settings"
+    ) {
+      location.hash = "#dashboard";
+    }
+  });
+
+})();

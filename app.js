@@ -396,11 +396,11 @@ function renderDashboard() {
         label: "Cups sold",
         data: top5.map((item) => item[1]),
         backgroundColor: [
-            "#5EEAD4",
-            "#14B8A6",
-            "#0F9B9A",
+            "#164E63",
             "#0E7490",
-            "#164E63"
+            "#0F9B9A",
+            "#14B8A6",
+            "#5EEAD4"
           ], 
         borderRadius: 4
       }]

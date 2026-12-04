@@ -20,3 +20,7 @@ Date,Time,Item,Branch,Change,Stocks_After
 2026-12-03,20:01:06,Cheesecake,San Antonio,-14,0
 2026-12-03,20:22:04,Oreo Crushed,San Antonio,-2,0
 2026-12-03,20:22:17,Oreo Crushed,San Antonio,1513,1513
+2026-12-04,12:58:46,Cheesecake,San Antonio,1,1
+2026-12-04,12:58:52,Cheesecake,San Antonio,15,16
+2026-12-04,12:59:09,Cheesecake,San Antonio,-16,0
+2026-12-04,13:06:12,Cheesecake,San Antonio,1,1

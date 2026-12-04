@@ -68,6 +68,7 @@ function handleChange(req, res) {
           !Number.isInteger(change) || change === 0 || Math.abs(change) > 100000) {
         return sendJson(res, 400, { error: "Invalid request" });
       }
+      const stamp = now();
       const rows = readStock();
       const row = rows.find((r) => r.Item === item && r.Branch === branch);
       if (!row) return sendJson(res, 404, { error: "Item not found in Stock.csv" });

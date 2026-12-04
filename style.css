@@ -1,44 +1,77 @@
 /* ---------- Basics ---------- */
 
 /* Light theme colors. Everything below uses these variables. */
+
+/* =====================================
+   LIGHT MODE
+===================================== */
+
+
 :root {
-  --bg: #f3f5f7;
+  --bg: #edf6f5;
   --surface: #ffffff;
-  --ink: #1b2530;
-  --muted: #5b6876;
-  --line: #dde3e9;
-  --accent: #0f6e66;
-  --field-bg: #ffffff;       /* background of dropdowns and date inputs */
-  --field-border: #c5cfd8;   /* border of dropdowns and date inputs */
-  --th-bg: #f7f9fb;          /* table heading background */
+  --ink: #102b35;
+  --muted: #536b72;
+  --line: #dce9e7;
+
+  --brand: #0ea697;
+  --accent: #0f8f83;
+
+  --field-bg: #ffffff;
+  --field-border: #d5e3e1;
+  --th-bg: #e6f4f2;
+
+  --chart-text: #000000;   /* light mode: black */
 }
 
-/* Dark theme colors. JS sets data-theme="dark" on the <html> tag when Dark Mode is on. */
+
+
+/* =====================================
+   DARK MODE
+===================================== */
+
 [data-theme="dark"] {
-  --bg: #11171d;
-  --surface: #1a222b;
-  --ink: #e8edf2;
-  --muted: #9aa8b6;
-  --line: #2b3641;
-  --accent: #2bb3a6;
+  --bg: #11171d;             /* Dark page background */
+  --surface: #1a222b;        /* Dark cards */
+  --ink: #ffffff;            /* White main text */
+  --muted: #b8c2cc;          /* Secondary text */
+  --line: #303c46;           /* Dark borders */
+
+  --brand: #0ea697;
+  --accent: #25b8a8;
+
   --field-bg: #202a34;
   --field-border: #3a4755;
   --th-bg: #202a34;
-  color-scheme: dark;        /* makes the date picker icons readable in dark mode */
+
+  color-scheme: dark;
+
+  
+  --chart-text: #ffffff;   /* dark mode: white */
 }
+
 
 * {
   box-sizing: border-box;
 }
 
+
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: Arial, Helvetica, sans-serif;
   font-size: 15px;
   line-height: 1.5;
   background: var(--bg);
   color: var(--ink);
 }
+
+main {
+  width: 100%;
+  max-width: none;
+  margin: 0 auto;
+  padding: 22px 30px 40px;
+}
+
 
 /* Makes the "hidden" attribute always win over display rules. */
 [hidden] {
@@ -46,8 +79,9 @@ body {
 }
 
 h1 {
+  text-align: left;
   margin: 0 0 16px;
-  font-size: 26px;
+  font-size: 30px;
 }
 
 h2 {
@@ -55,64 +89,150 @@ h2 {
   font-size: 16px;
 }
 
+
 /* ---------- Navigation bar ---------- */
 
 .topbar {
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
+  background: var(--brand);
+  border-bottom: 1px solid var(--brand);
 }
 
+
 .topbar-inner {
-  max-width: 1200px;
+  width: 100%;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 28px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0 32px;
 }
 
+
 .logo {
-  height: 36px;
+  height: 60px;
   width: auto;
+  padding: 5px 5px;
 }
 
 .brand {
-  font-size: 18px;
+  color: #ffffff;
+  font-size: 20px;
   font-weight: 700;
   padding: 16px 0;
 }
 
+
 nav {
+  position: relative;
   display: flex;
-  gap: 24px;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 nav a {
-  padding: 18px 2px 15px;
-  color: var(--muted);
+  position: relative;
+  z-index: 1;
+  padding: 8px 18px;
+  border-radius: 999px;
+  color: #ffffff;
   font-weight: 500;
   text-decoration: none;
-  border-bottom: 3px solid transparent;
+  transition: color 0.3s;
 }
 
 nav a:hover {
-  color: var(--ink);
+  color: #ffffff;
 }
 
-/* app.js adds the "active" class to the link of the page you are on. */
 nav a.active {
-  color: var(--ink);
-  border-bottom-color: var(--accent);
+  color: #ffffff;
+  font-weight: 700;
 }
+
+.nav-indicator {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: rgba(0, 80, 75, 0.35);
+  box-shadow: none;
+  transition: left 0.35s ease, width 0.35s ease;
+}
+
 
 /* ---------- Page layout ---------- */
 
-main {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 24px 20px 48px;
+.themeSwitch {  
+  display: flex;                        /* ang lalagyan ng switch */
+  position: relative;                   /* para ang nasa loob ay madikit dito */
+  display: inline-block;
+  margin-left: auto;
+  cursor: pointer;                      /* hand cursor */
 }
+
+.themeSwitch input {                    /* ang totoong checkbox */
+  position: absolute;                   /* tinatanggal sa layout */
+  opacity: 0;                           /* invisible, pero gumagana pa rin */
+  width: 0;
+  height: 0;
+}
+
+.themeTrack {                           /* ang pahabang pill */
+  position: relative;                   /* para ang knob (::before) ay madikit dito */
+  display: flex;                        /* magkatabi ang sun at moon */
+  align-items: center;                  /* pantay sa gitna */
+  justify-content: space-between;       /* sun sa kaliwa, moon sa kanan */
+  width: 64px;                          /* lapad ng pill */
+  height: 30px;                         /* taas ng pill */
+  padding: 0 8px;                       /* space sa gilid, para hindi dikit ang icons */
+  border-radius: 999px;                 /* sobrang bilog = pill */
+  background: var(--field-border);      /* kulay kapag LIGHT mode (OFF): gray */
+  color: #013341;                       /* kulay ng sun at moon */
+  font-size: 14px;                      /* laki ng icons */
+  line-height: 1;
+  transition: background 0.3s;          /* smooth na pagpalit ng kulay */
+}
+
+.themeTrack span {                      /* ang sun at moon */
+  position: relative;
+  z-index: 0;                           /* nasa ILALIM ng knob */
+}
+
+.themeTrack::before {                   /* fake element: ang puting bilog (knob) */
+  content: "";                          /* kailangan para lumabas */
+  position: absolute;
+  top: 3px;                             /* 3px mula sa taas */
+  left: 3px;                            /* 3px mula sa kaliwa. Nasa kaliwa kapag LIGHT */
+  z-index: 1;                           /* nasa ITAAS ng icons. Kaya natatakpan ang icon na nasa ilalim niya */
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;                   /* perpektong bilog */
+  background: #ffffff;
+  transition: transform 0.3s;           /* smooth na paggalaw */
+}
+
+.themeSwitch input:checked + .themeTrack {   /* kapag naka-ON (DARK mode) */
+  background: var(--accent);            /* teal */
+}
+
+.themeSwitch input:checked + .themeTrack::before {
+  transform: translateX(34px);          /* ilipat ang knob pakanan. (64 lapad - 24 bilog - 6 gilid = 34) */
+}
+
+.themeSwitch input:focus-visible + .themeTrack {   /* kapag naka-focus gamit ang Tab key */
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 
 /* White rounded box used by the KPI cards and the chart sections. */
 .card,
@@ -125,18 +245,38 @@ main {
   padding: 20px;
 }
 
+
+
 /* ---------- Filters and form fields ---------- */
 
 .filters {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  width: auto;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+
+.pageHeader {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
   gap: 16px;
-  margin-bottom: 16px;
-  padding: 16px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  margin-bottom: 20px;
+}
+
+.pageHeader h1 {                        /* ang h1 na nasa loob lang ng .pageHeader */
+  margin: 0;                            /* tinatanggal ang margin sa ilalim, para tama ang pagkakapantay sa filter */
+}
+
+.pageHeader .filters {                  /* ang .filters na nasa loob lang ng .pageHeader */
+  margin: 0;                            /* tinatanggal ang "margin: 0 auto 16px" na nilagay natin kanina. Kung hindi, mali ang pwesto */
 }
 
 .range {
@@ -149,6 +289,15 @@ main {
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+#view-dashboard .filters .field {
+  flex: 1;
+  min-width: 0;
+}
+
+#view-dashboard .filters select {
+  width: 100%;
 }
 
 .field label {
@@ -186,6 +335,12 @@ input[type="date"] {
 
 .kpi-label {
   font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.kpi-labelOR {
+  font-size: 9px;
   font-weight: 500;
   color: var(--muted);
 }
@@ -277,32 +432,26 @@ th {
 }
 
 .badge-ok {
-  background: #e3f4eb;
   color: #14683f;
 }
 
 .badge-low {
-  background: #fff1d6;
   color: #7a4b00;
 }
 
 .badge-out {
-  background: #fde6e3;
   color: #a3261b;
 }
 
 [data-theme="dark"] .badge-ok {
-  background: #173a2b;
   color: #7fd6a8;
 }
 
 [data-theme="dark"] .badge-low {
-  background: #3d2f12;
   color: #f0c06a;
 }
 
 [data-theme="dark"] .badge-out {
-  background: #41201c;
   color: #f2938a;
 }
 
@@ -311,27 +460,82 @@ th {
 #view-settings h3 {
   margin: 24px 0 10px;
   font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
-.settingsBorder {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 20px;
-}
-
-#view-settings label {
+.settingRow {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
   cursor: pointer;
 }
 
-#view-settings input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--accent);
+.switch {
+  appearance: none;                     /* tinatanggal ang itsura ng original na checkbox (yung parisukat na may check) */
+  -webkit-appearance: none;             /* kapareho ng nasa taas, para sa Chrome at Safari */
+  position: relative;                   /* para ang puting bilog (::before) ay madikit sa switch na ito */
+  width: 44px;                          /* lapad ng switch */
+  height: 24px;                         /* taas ng switch */
+  flex-shrink: 0;                       /* hindi pipigain ang switch kahit mahaba ang text */
+  margin: 0;                            /* tinatanggal ang default na margin ng checkbox */
+  border-radius: 999px;                 /* sobrang bilog na sulok = hugis pill */
+  background: var(--field-border);      /* kulay kapag OFF: gray */
+  cursor: pointer;                      /* hand cursor */
+  transition: background 0.3s;   
+}
+
+.switch::before {                       /* ::before = fake element na idinidikit ng CSS sa loob ng switch. Ito ang puting bilog */
+  content: "";                          /* KAILANGAN ito. Kapag wala, hindi lalabas ang fake element */
+  position: absolute;                   /* pwedeng ilagay sa eksaktong pwesto sa loob ng switch */
+  top: 3px;                             /* 3px mula sa taas ng switch */
+  left: 3px;                            /* 3px mula sa kaliwa. Nasa kaliwa siya kapag OFF */
+  width: 18px;                          /* lapad ng bilog */
+  height: 18px;                         /* taas ng bilog */
+  border-radius: 50%;                   /* 50% = perpektong bilog */
+  background: #ffffff;                  /* puti */
+  transition: transform 0.3s;           /* kapag gumalaw, smooth sa loob ng 0.3 seconds */
+}
+
+.switch:checked {                       /* :checked = kapag naka-ON ang checkbox */
+  background: var(--accent);            /* nagiging teal ang kulay ng switch */
+}
+
+.switch:checked::before {               /* ang puting bilog, kapag naka-ON ang switch */
+  transform: translateX(20px);          /* gumagalaw ng 20px papunta sa kanan. (44 lapad - 18 bilog - 6 gilid = 20) */
+}
+
+.switch:focus-visible {                 /* kapag naka-focus ang switch gamit ang Tab key sa keyboard */
+  outline: 2px solid var(--accent);     /* outline sa paligid para makita kung nasaan ka */
+  outline-offset: 2px;                  /* 2px na pagitan ng switch at outline */
+}
+
+.settingsBorder, .aboutBorder {
+  max-width: 640px;
+  margin: 0 auto 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 18px 20px 12px;
+}
+
+.aboutContent {
+  font-size: 13px;
+  text-align: justify;
+}
+
+.aboutContent h3 {
+  text-align: left;
+  font-size: 16px;
+  margin: auto;
+}
+
+.settingRow:last-child {                /* ang huling row sa loob ng bawat box */
+  border-bottom: none;                  /* tanggalin ang linya sa ilalim, para hindi doble sa border ng box */
 }
 
 /* ---------- Error box (app.js creates it when something fails to load) ---------- */
@@ -373,22 +577,145 @@ button {
   cursor: pointer;
 }
 
-
-
 button:hover {
   border-color: var(--accent);
 }
 
 
-.aboutBorder{
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 20px;
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+
+/* TABLET: 768px and below */
+@media screen and (max-width: 768px) {
+
+  /* Main page spacing */
+  main {
+    padding: 20px 16px 36px;
+  }
+
+  /* Navigation */
+  .topbar-inner {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 16px;
+    padding: 10px 16px;
+  }
+
+  nav {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .themeSwitch {
+    margin-left: auto;
+  }
+
+  /* Dashboard and Inventory headers */
+  .pageHeader {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .pageHeader .filters {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* KPI cards */
+  .kpi {
+    flex: 1 1 200px;
+  }
+
+  /* Charts */
+  .charts .bigChart,
+  .charts .smallChart {
+    flex: 1 1 100%;
+  }
 }
 
-.aboutContent {
-  font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
-  font-size: 16px;
-  line-height: 1.5;
+
+/* MOBILE: 480px and below */
+@media screen and (max-width: 480px) {
+
+  /* Main page */
+  main {
+    padding: 16px 12px 28px;
+  }
+
+  h1 {
+    font-size: 24px;
+  }
+
+  /* Navigation */
+  .topbar-inner {
+    gap: 8px;
+  }
+
+  nav {
+    gap: 2px;
+    padding: 4px;
+  }
+
+  nav a {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+
+  /* Filters */
+  .filters {
+    width: 100%;
+    max-width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .filters .field {
+    width: 100%;
+  }
+
+  .filters select,
+  .filters input[type="date"] {
+    width: 100%;
+  }
+
+  /* From/To date fields */
+  .range {
+    width: 100%;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* KPI cards */
+  .kpi {
+    flex: 1 1 100%;
+  }
+
+  .kpi-value {
+    font-size: 26px;
+  }
+
+  /* Chart cards */
+  .card,
+  .bigChart,
+  .smallChart,
+  .barchart {
+    padding: 14px;
+  }
+
+  .chartBox {
+    height: 260px;
+  }
+
+  /* Settings and About */
+  .settingsBorder,
+  .aboutBorder {
+    width: 100%;
+    padding: 16px;
+  }
+
 }

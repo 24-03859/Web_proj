@@ -12,13 +12,6 @@ const SETTINGS_KEY = "invenTrackSettings";
 // Orders from these channels count as "online orders"
 const ONLINE_CHANNELS = ["Foodpanda", "Grab Food"];
 
-// "ratio" = stock as a % of the reorder level (fair, because items use different units)
-// "raw"   = the plain stock_on_hand number
-const LOW_STOCK_RANKING = "ratio";
-
-// Colors that stay the same in both themes (the accent color comes from the CSS)
-const COLORS = { low: "#b7791f", out: "#c0392b" };
-
 const VIEWS = ["dashboard", "inventory", "settings", "about"];
 
 // =====================================================
@@ -139,7 +132,7 @@ function applyChartTheme() {
   const theme = {
     accent: get("--accent"),
     accentSoft: get("--accent") + "26",   // same color at about 15% opacity
-    text: get("--muted"),
+    text: get("--chart-text"),
     grid: get("--line")
   };
   if (typeof Chart !== "undefined") {
@@ -249,18 +242,24 @@ function renderDashboard() {
     }
   });
 
-  // Bar chart: top 3 products by cups sold
+  // Bar chart: top 5 products by cups sold
   const cupsByProduct = sumBy(rows, (o) => o.Product, (o) => o.Quantity);
-  const top3 = [...cupsByProduct.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const top5 = [...cupsByProduct.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
 
   charts.cups = drawChart(charts.cups, "cupsoldChart", {
     type: "bar",
     data: {
-      labels: top3.map((item) => item[0]),
+      labels: top5.map((item) => item[0]),
       datasets: [{
         label: "Cups sold",
-        data: top3.map((item) => item[1]),
-        backgroundColor: theme.accent,
+        data: top5.map((item) => item[1]),
+        backgroundColor: [
+            "#5EEAD4",
+            "#14B8A6",
+            "#0F9B9A",
+            "#0E7490",
+            "#164E63"
+          ], 
         borderRadius: 4
       }]
     },
@@ -332,10 +331,13 @@ function renderInventory() {
       labels: lowest.map((r) => r.Item),
       datasets: [{
         data: lowest.map((r) => r.Stock_on_Hand),
-        backgroundColor: lowest.map((r) => {
-          const status = stockStatus(r);
-          return status === "ok" ? theme.accent : COLORS[status];
-        }),
+        backgroundColor: [
+            "#5EEAD4",
+            "#14B8A6",
+            "#0F9B9A",
+            "#0E7490",
+            "#164E63"
+          ],
         borderRadius: 4
       }]
     },
@@ -441,13 +443,12 @@ function saveSettings() {
   }
 }
 
-// Finds the checkbox for a setting. The table checkbox shares its id with the table,
-// so it is searched inside the Settings page only.
 function getToggle(key) {
   return key === "stockTable"
-    ? document.querySelector("#view-settings #stockTable")
+    ? document.querySelector("#view-settings #stockTableToggle")
     : document.querySelector('[data-chart="' + key + '"]');
 }
+
 
 // Finds the box (card) that holds a chart or the table, so the whole box can be hidden.
 function getCard(key) {
@@ -465,7 +466,7 @@ function applyVisibility() {
 // Makes the page match the saved settings (theme, checkboxes, hidden charts).
 function applySettings() {
   document.documentElement.dataset.theme = settings.dark ? "dark" : "light";
-  $("darkMode").checked = settings.dark;
+  $("darkModeQuick").checked = settings.dark; 
 
   Object.keys(settings.charts).forEach((key) => {
     const box = getToggle(key);
@@ -477,16 +478,6 @@ function applySettings() {
 // =====================================================
 // Navigation (Dashboard, Inventory, Settings, About)
 // =====================================================
-// The HTML has no About section yet, so this creates a simple one.
-function ensureAboutSection() {
-  if ($("view-about")) return;
-  const section = document.createElement("section");
-  section.id = "view-about";
-  section.className = "view";
-  section.hidden = true;
-  document.querySelector("main").appendChild(section);
-}
-
 function currentView() {
   const wanted = location.hash.replace("#", "");
   return VIEWS.includes(wanted) ? wanted : "dashboard";
@@ -497,6 +488,14 @@ function renderCurrentView() {
   const view = currentView();
   if (view === "dashboard") renderDashboard();
   if (view === "inventory") renderInventory();
+}
+
+function moveIndicator() {                          // ilipat ang blue pill sa active link
+  const indicator = document.querySelector(".nav-indicator");   // hanapin ang pill
+  const active = document.querySelector("#navbar a.active");    // hanapin ang link na may class na "active"
+  if (!indicator || !active) return;                // kung wala ang isa, tumigil (iwas error)
+  indicator.style.width = active.offsetWidth + "px";// gawing kasing-lapad ng link (offsetWidth = lapad sa pixels)
+  indicator.style.left = active.offsetLeft + "px";  // ilagay sa parehong kaliwang pwesto ng link (offsetLeft = layo mula sa kaliwa ng nav)
 }
 
 function showView() {
@@ -516,6 +515,8 @@ function showView() {
     }
   });
 
+  moveIndicator();
+  
   // Draw charts only when their page is visible
   renderCurrentView();
 }
@@ -524,6 +525,15 @@ function showView() {
 // Start
 // =====================================================
 function wireEvents() {
+  $("darkModeQuick").addEventListener("change", () => {   // BAGO: kapag kinlick ang switch sa Welcome bar
+    settings.dark = $("darkModeQuick").checked;           // itala ang bagong estado (true = dark)
+    saveSettings();                                       // i-save sa browser, para dark pa rin pag nag-refresh
+    applySettings();                                      // ilagay ang data-theme sa <html> at i-sync ang 2 toggle
+    renderCurrentView();                                  // iguhit ulit ang charts gamit ang bagong kulay
+  });
+  
+  window.addEventListener("resize", moveIndicator);   // kapag nagbago ang laki ng window, ayusin ang pwesto ng pill
+  window.addEventListener("load", moveIndicator);
   window.addEventListener("hashchange", showView);
 
   // Dashboard filters
@@ -550,17 +560,9 @@ function wireEvents() {
     });
   });
 
-  // Settings: dark mode
-  $("darkMode").addEventListener("change", () => {
-    settings.dark = $("darkMode").checked;
-    saveSettings();
-    applySettings();
-    renderCurrentView();   // redraw the charts with the new colors
-  });
 }
 
 async function init() {
-  ensureAboutSection();
   applySettings();
   wireEvents();
   showView();

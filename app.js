@@ -990,8 +990,8 @@ async function init() {
 
   try {
     const [orderRows, inventoryRows] = await Promise.all([
-      loadCsv("Sales.csv"),
-      loadCsv("Stock.csv")
+      loadCsv("Data/Sales.csv"),
+      loadCsv("Data/Stock.csv")
     ]);
 
     orders = orderRows.map(toOrder);

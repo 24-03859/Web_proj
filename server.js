@@ -6,8 +6,8 @@ const path = require("path");
 
 const PORT = 3000;
 const ROOT = __dirname;
-const STOCK_FILE = path.join(ROOT, "Stock.csv");        // current stock, one row per item + branch
-const LOG_FILE = path.join(ROOT, "Stock_log.csv");      // every add/remove, for Excel EDA
+const STOCK_FILE = path.join(ROOT, "Data/Stock.csv");        // current stock, one row per item + branch
+const LOG_FILE = path.join(ROOT, "Data/Stock_log.csv");      // every add/remove, for Excel EDA
 const LOW_LEVEL = 20;                                   // 0 = Out, 1-20 = Low, 21+ = In stock
 
 const TYPES = {

@@ -220,7 +220,7 @@ function clearError() {
   if (existing) existing.remove();
 }
 
-// CHART THEME
+// CHART 
 function applyChartTheme() {
   const css = getComputedStyle(document.documentElement);
   const get = (name) => css.getPropertyValue(name).trim();

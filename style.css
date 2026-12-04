@@ -94,6 +94,8 @@ button:hover {
 ===================================== */
 
 .topbar {
+  position: relative;                   /* keeps the dropdown above the page */
+  z-index: 50;
   background: var(--brand);
   border-bottom: 1px solid var(--brand);
 }
@@ -155,70 +157,90 @@ nav a.active {                          /* current page */
   transition: left 0.35s ease, width 0.35s ease;
 }
 
-.themeSwitch {                          /* light/dark switch */
-  position: relative;
-  display: inline-block;
-  flex-shrink: 0;
-  margin-left: auto;                    /* pushes switch, Admin, Logout to the right */
-  cursor: pointer;
-}
-
-.themeSwitch input {                    /* real checkbox (invisible) */
-  position: absolute;
-  width: 0;
-  height: 0;
-  opacity: 0;
-}
-
-.themeTrack {                           /* switch background */
+.userMenu {                             /* role label + arrow dropdown */
   position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  width: 64px;
-  height: 30px;
-  padding: 0 8px;
-  border-radius: 999px;
-  background: var(--field-border);
-  color: #013341;
-  font-size: 14px;
-  line-height: 1;
-  transition: background 0.3s;
-}
-
-.themeTrack span {                      /* sun and moon */
-  position: relative;
-  z-index: 0;
-}
-
-.themeTrack::before {                   /* white circle */
-  content: "";
-  position: absolute;
-  z-index: 1;
-  top: 3px;
-  left: 3px;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: #ffffff;
-  transition: transform 0.3s;
-}
-
-.themeSwitch input:checked + .themeTrack {
-  background: var(--accent);            /* color when dark mode is on */
-}
-
-.themeSwitch input:checked + .themeTrack::before {
-  transform: translateX(34px);          /* moves circle to the right */
-}
-
-.themeSwitch input:focus-visible + .themeTrack {
-  outline: 2px solid var(--accent);     /* keyboard focus */
-  outline-offset: 2px;
-}
-
-#invenTrackUserControls {               /* role and Logout (created by app.js) */
+  gap: 8px;
   flex-shrink: 0;
+  margin-left: auto;                    /* pushes the menu to the right */
+}
+
+#invenTrackUser {                       /* role label (Admin / Staff) */
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.menuToggle {                           /* arrow button */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 999px;
+  background: transparent;
+  color: #ffffff;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.menuToggle:hover,
+.menuToggle[aria-expanded="true"] {
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.menuToggle .arrow {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.menuToggle[aria-expanded="true"] .arrow {
+  transform: rotate(180deg);            /* arrow points up when open */
+}
+
+.menuList {                             /* Settings and Logout */
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  min-width: 160px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.menuList a,
+.menuList button {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.menuList a:hover,
+.menuList button:hover,
+.menuList a.active {
+  background: var(--th-bg);
+}
+
+.menuList a.active {
+  font-weight: 700;
 }
 
 
@@ -453,6 +475,11 @@ input[type="number"] {                  /* quantity box */
    6. SETTINGS
 ===================================== */
 
+#view-settings {                        /* same width as the cards, so the title lines up */
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
 .settingsBorder {
   max-width: 1000px;
   margin: 0 auto 16px;
@@ -565,6 +592,54 @@ input[type="number"] {                  /* quantity box */
 
 
 /* =====================================
+   LANDSCAPE PROMPT (created for phones, opened by app.js after login)
+===================================== */
+
+.promptOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.promptBox {
+  width: 100%;
+  max-width: 360px;
+  padding: 24px;
+  border: 2px solid var(--accent);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.promptBox h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.promptBox p {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.promptButtons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.primaryBtn {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+}
+
+
+/* =====================================
    8. RESPONSIVE DESIGN
 ===================================== */
 
@@ -578,7 +653,7 @@ input[type="number"] {                  /* quantity box */
 @media screen and (max-width: 768px) {
   main { padding: 20px 16px 36px; }
   .pageHeader { flex-direction: column; align-items: flex-start; }  /* title above filters */
-  .pageHeader .filters { width: 100%; }
+  .pageHeader .filters { width: 100%; justify-content: flex-start; }  /* filters line up with the title */
   .kpi { flex: 1 1 200px; }
   .charts .bigChart,
   .charts .smallChart { flex: 1 1 100%; }                          /* charts stack */
@@ -605,4 +680,20 @@ input[type="number"] {                  /* quantity box */
   .chartBox { height: 260px; }
   .settingsBorder,
   .aboutBorder { padding: 16px; }
+  .userMenu { gap: 6px; }
+  #invenTrackUser { font-size: 13px; }
+  .promptButtons { justify-content: stretch; }
+  .promptButtons button { flex: 1; }
+}
+
+/* PHONE IN LANDSCAPE: short screen, so the navbar goes back to one row and charts fit the height */
+@media screen and (orientation: landscape) and (max-height: 500px) {
+  .topbar-inner { flex-wrap: nowrap; gap: 0 12px; padding: 0 20px; }
+  nav { order: 0; width: auto; flex-wrap: nowrap; justify-content: flex-start; }
+  .logo { height: 44px; }
+  .brand { padding: 8px 0; }
+  main { padding: 14px 20px 28px; }
+  .charts .bigChart,
+  .charts .smallChart { flex: 1 1 100%; }                          /* each chart gets the full width */
+  .chartBox { height: 75vh; min-height: 220px; }
 }

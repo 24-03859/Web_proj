@@ -792,7 +792,13 @@ function renderCurrentView() {
 function moveIndicator() {
   const indicator = document.querySelector(".nav-indicator");
   const active = document.querySelector("#navbar a.active");
-  if (!indicator || !active) return;
+  if (!indicator) return;
+
+  // No pill when the open page is not in the navbar (for example Settings)
+  if (!active) {
+    indicator.style.width = "0";
+    return;
+  }
 
   indicator.style.width = active.offsetWidth + "px";
   indicator.style.height = active.offsetHeight + "px";
@@ -807,7 +813,7 @@ function showView() {
     section.hidden = section.id !== "view-" + view;
   });
 
-  document.querySelectorAll("#navbar a").forEach((link) => {
+  document.querySelectorAll("#navbar a, #menuList a").forEach((link) => {
     const active = link.dataset.view === view;
 
     link.classList.toggle("active", active);
@@ -826,14 +832,107 @@ function showView() {
 }
 
 
+// ACCOUNT DROPDOWN (arrow in the navbar)
+function closeUserMenu() {
+  $("menuList").hidden = true;
+  $("menuToggle").setAttribute("aria-expanded", "false");
+}
+
+function toggleUserMenu() {
+  const open = $("menuList").hidden;
+
+  $("menuList").hidden = !open;
+  $("menuToggle").setAttribute("aria-expanded", String(open));
+}
+
+
+// LANDSCAPE PROMPT (phones only, asked after login)
+function isPhonePortrait() {
+  return window.matchMedia(
+    "(pointer: coarse) and (max-width: 768px) and (orientation: portrait)"
+  ).matches;
+}
+
+function askLandscape() {
+  if (!isPhonePortrait()) return;
+
+  $("landscapeText").textContent =
+    "Charts display better on a wider screen. " +
+    "Allow invenTrack to switch your screen to landscape?";
+  $("landscapeYes").hidden = false;
+  $("landscapeNo").textContent = "Not now";
+  $("landscapePrompt").hidden = false;
+}
+
+async function lockLandscape() {
+  try {
+    // Most phone browsers only allow the lock while in full screen
+    if (!document.fullscreenElement &&
+        document.documentElement.requestFullscreen) {
+      await document.documentElement.requestFullscreen();
+    }
+
+    if (screen.orientation && screen.orientation.lock) {
+      await screen.orientation.lock("landscape");
+      return true;
+    }
+  } catch (error) {
+    // Not supported or blocked by the browser
+  }
+
+  return false;
+}
+
+
 // EVENT LISTENERS
 function wireEvents() {
-  // NAVBAR AND DARK MODE
+  // DARK MODE (switch is in Settings)
   $("darkModeQuick").addEventListener("change", () => {
     settings.dark = $("darkModeQuick").checked;
     saveSettings();
     applySettings();
     renderCurrentView();
+  });
+
+  // ACCOUNT DROPDOWN
+  $("menuToggle").addEventListener("click", (event) => {
+    event.stopPropagation();
+    toggleUserMenu();
+  });
+
+  $("menuList").addEventListener("click", closeUserMenu);
+
+  document.addEventListener("click", (event) => {
+    if (!$("userMenu").contains(event.target)) closeUserMenu();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeUserMenu();
+  });
+
+  // LANDSCAPE PROMPT
+  $("landscapeNo").addEventListener("click", () => {
+    $("landscapePrompt").hidden = true;
+  });
+
+  $("landscapeYes").addEventListener("click", async () => {
+    const ok = await lockLandscape();
+
+    if (ok) {
+      $("landscapePrompt").hidden = true;
+      return;
+    }
+
+    // Browser cannot rotate by itself (for example iPhone Safari)
+    $("landscapeText").textContent =
+      "Your browser cannot rotate the screen for you. " +
+      "Please turn your phone sideways.";
+    $("landscapeYes").hidden = true;
+    $("landscapeNo").textContent = "OK";
+  });
+
+  window.matchMedia("(orientation: landscape)").addEventListener("change", (event) => {
+    if (event.matches) $("landscapePrompt").hidden = true;
   });
 
   window.addEventListener("resize", moveIndicator);
@@ -1049,28 +1148,6 @@ init();
       min-height: 18px;
     }
 
-    #invenTrackLogout {
-      height: 36px;
-      padding: 0 18px;
-      border: 1px solid white;
-      border-radius: 999px;
-      background: transparent;
-      color: white;
-      font: inherit;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-  #invenTrackLogout:hover {
-      background: white;
-      color: #0f6e66;
-    }
-
-  #invenTrackUser {
-      color: white;
-      font-size: 14px;
-      font-weight: 600;
-    }
   `;
 
   document.head.appendChild(loginStyles);
@@ -1114,41 +1191,16 @@ init();
 
   document.body.appendChild(loginScreen);
 
-  // ADD LOGOUT BUTTON AND USER ROLE
+  // SHOW THE ACCOUNT DROPDOWN (role label, Settings, Logout)
 function addUserControls() {
-    if (document.getElementById("invenTrackLogout")) return;
+    const menu = document.getElementById("userMenu");
 
-    const navbar = document.querySelector(".topbar-inner") ||
-                   document.querySelector(".topbar");
-
-    if (!navbar) return;
-
-    const controls = document.createElement("div");
-    controls.id = "invenTrackUserControls";
-
-    controls.style.display = "flex";
-    controls.style.alignItems = "center";
-    controls.style.gap = "5px";
-    controls.style.marginLeft = "0";
-
-    controls.innerHTML = `
-        <span id="invenTrackUser"></span>
-        <button type="button" id="invenTrackLogout">
-            Logout
-        </button>
-    `;
-
-    navbar.appendChild(controls);
-
-    document.getElementById("invenTrackLogout")
-        .addEventListener("click", logout);
+    if (menu) menu.hidden = false;
 }
 
   // ROLE PERMISSIONS
 function applyRolePermissions() {
-    const settingsLink = document.querySelector(
-        '#navbar a[data-view="settings"]'
-    );
+    const settingsLink = document.getElementById("menuSettings");
 
     if (settingsLink) {
         settingsLink.hidden = currentUser.role !== "Admin";
@@ -1207,22 +1259,28 @@ function applyRolePermissions() {
       if (typeof showView === "function") {
         showView();
       }
+
+      // Phones only: ask to switch to landscape so charts fit
+      if (typeof askLandscape === "function") {
+        askLandscape();
+      }
     });
 
   // LOGOUT
+  document.getElementById("invenTrackLogout")
+    .addEventListener("click", logout);
+
   function logout() {
     sessionStorage.removeItem("invenTrackUser");
     currentUser = null;
 
-    const controls = document.getElementById(
-      "invenTrackUserControls"
-    );
+    const menu = document.getElementById("userMenu");
 
-    if (controls) controls.remove();
+    if (menu) menu.hidden = true;
 
-    const settingsLink = document.querySelector(
-      '#navbar a[data-view="settings"]'
-    );
+    if (typeof closeUserMenu === "function") closeUserMenu();
+
+    const settingsLink = document.getElementById("menuSettings");
 
     if (settingsLink) settingsLink.hidden = false;
 

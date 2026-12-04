@@ -19,15 +19,21 @@
             <nav id="navbar" aria-label="Main">
                 <a href="#dashboard" data-view="dashboard">Dashboard</a>
                 <a href="#inventory" data-view="inventory">Inventory</a>
-                <a href="#settings" data-view="settings">Settings</a>
                 <a href="#about" data-view="about">About</a>
                 <span class="nav-indicator"></span>
             </nav>
 
-            <label class="themeSwitch" title="Dark mode">
-                <input type="checkbox" id="darkModeQuick" aria-label="Dark mode">
-                <span class="themeTrack"><span>☀</span><span>☾</span></span>
-            </label>
+            <!-- User menu (shown after login) -->
+            <div class="userMenu" id="userMenu" hidden>
+                <span id="invenTrackUser"></span>
+                <button type="button" class="menuToggle" id="menuToggle" aria-label="Account menu" aria-haspopup="true" aria-expanded="false" aria-controls="menuList">
+                    <span class="arrow">▾</span>
+                </button>
+                <div class="menuList" id="menuList" hidden>
+                    <a href="#settings" data-view="settings" id="menuSettings">Settings</a>
+                    <button type="button" id="invenTrackLogout">Logout</button>
+                </div>
+            </div>
         </div>
     </header>
 
@@ -142,6 +148,13 @@
         <section id="view-settings" class="view" hidden>
             <h1>Settings</h1>
             <div class="settingsBorder">
+                <h3>Appearance</h3>
+                <label class="settingRow">
+                    <span>Theme Color</span>
+                    <input type="checkbox" class="switch" id="darkModeQuick">
+                </label>
+            </div>
+            <div class="settingsBorder">
                 <h3>Dashboard Charts</h3>
                 <label class="settingRow">
                     <span>Sales Overtime</span>
@@ -207,5 +220,17 @@
             </div>
         </section>
     </main>
+
+    <!-- 6. LANDSCAPE PROMPT (phones, shown after login) -->
+    <div class="promptOverlay" id="landscapePrompt" role="dialog" aria-modal="true" aria-labelledby="landscapeTitle" hidden>
+        <div class="promptBox">
+            <h2 id="landscapeTitle">Use landscape mode?</h2>
+            <p id="landscapeText">Charts display better on a wider screen. Allow invenTrack to switch your screen to landscape?</p>
+            <div class="promptButtons">
+                <button type="button" id="landscapeNo">Not now</button>
+                <button type="button" id="landscapeYes" class="primaryBtn">Allow</button>
+            </div>
+        </div>
+    </div>
 </body>
 </html>
